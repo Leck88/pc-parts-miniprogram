@@ -1,0 +1,118 @@
+/* pages/compare/compare.wxss  极简高端深色主题 v2 */
+page { background: #090912; }
+.page { background: #090912; min-height: 100vh; }
+
+/* 顶部 */
+.top-bar {
+  display: flex; align-items: center; gap: 14rpx;
+  padding: 24rpx 28rpx 18rpx;
+  border-bottom: 1rpx solid rgba(255,255,255,0.05);
+}
+.top-title { font-size: 34rpx; font-weight: 700; color: #ededf7; }
+.top-sub { font-size: 21rpx; color: rgba(255,255,255,0.28); flex: 1; }
+.clear-btn {
+  padding: 8rpx 22rpx; border-radius: 10rpx;
+  border: 1rpx solid rgba(255,80,80,0.3);
+  background: rgba(255,80,80,0.08);
+  color: rgba(255,100,100,0.8); font-size: 22rpx;
+}
+
+/* 空态 */
+.empty-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 130rpx 40rpx 0; text-align: center;
+}
+.empty-icon { font-size: 105rpx; margin-bottom: 24rpx; }
+.empty-title { font-size: 34rpx; font-weight: 600; color: #e2e2ee; margin-bottom: 14rpx; }
+.empty-sub { font-size: 25rpx; color: rgba(255,255,255,0.3); margin-bottom: 56rpx; }
+.empty-go-btn {
+  padding: 22rpx 72rpx; border-radius: 14rpx;
+  background: #5B8DEF;
+  color: #fff; font-size: 28rpx; font-weight: 600;
+}
+
+/* 对比表格横向滚动 */
+.compare-wrap { width: 100%; }
+.compare-table { display: flex; flex-direction: column; min-width: 100%; }
+
+/* 表头行 */
+.row-header {
+  display: flex;
+  border-bottom: 2rpx solid rgba(91,141,239,0.2);
+}
+
+/* 规格数据行 */
+.row-data {
+  display: flex;
+  border-bottom: 1rpx solid rgba(255,255,255,0.04);
+}
+.row-alt { background: rgba(255,255,255,0.015); }
+
+/* 左侧标签格 */
+.row-label-cell {
+  width: 136rpx; flex-shrink: 0;
+  padding: 14rpx 10rpx;
+  display: flex; align-items: center;
+  background: rgba(255,255,255,0.025);
+  border-right: 1rpx solid rgba(255,255,255,0.05);
+}
+.label-text { font-size: 21rpx; color: rgba(255,255,255,0.38); line-height: 1.4; }
+
+/* 商品头部格 */
+.header-cell {
+  flex: 1; min-width: 210rpx;
+  padding: 18rpx 14rpx 14rpx;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 7rpx;
+  border-right: 1rpx solid rgba(255,255,255,0.04);
+  position: relative;
+}
+.header-remove {
+  position: absolute; top: 10rpx; right: 10rpx;
+  width: 38rpx; height: 38rpx; border-radius: 50%;
+  background: rgba(255,80,80,0.1);
+  border: 1rpx solid rgba(255,80,80,0.25);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,100,100,0.7); font-size: 20rpx;
+}
+.header-icon-wrap {
+  width: 84rpx; height: 84rpx;
+  background: rgba(255,255,255,0.05);
+  border-radius: 16rpx; border: 1rpx solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; justify-content: center;
+}
+.header-icon { font-size: 42rpx; }
+.header-brand { font-size: 19rpx; color: #7da8f5; font-weight: 700; }
+.header-name {
+  font-size: 22rpx; font-weight: 600; color: #e2e2ee;
+  text-align: center; line-height: 1.4;
+}
+.header-price { font-size: 30rpx; font-weight: 800; color: #FF5A5F; }
+.header-origin { font-size: 18rpx; color: rgba(255,255,255,0.25); text-decoration: line-through; }
+.header-btns { display: flex; gap: 10rpx; margin-top: 5rpx; }
+.hbtn-detail, .hbtn-buy {
+  padding: 8rpx 16rpx; border-radius: 8rpx;
+  font-size: 20rpx; font-weight: 600;
+}
+.hbtn-detail {
+  background: rgba(255,255,255,0.06);
+  border: 1rpx solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.45);
+}
+.hbtn-buy {
+  background: #FF6833;
+  color: #fff;
+}
+
+/* 数据格 */
+.data-cell {
+  flex: 1; min-width: 210rpx;
+  padding: 14rpx 14rpx;
+  display: flex; align-items: center; justify-content: center;
+  border-right: 1rpx solid rgba(255,255,255,0.04);
+}
+.data-val {
+  font-size: 23rpx; color: rgba(255,255,255,0.5);
+  text-align: center; line-height: 1.5;
+}
+.data-val.highlight { color: #F9A825; font-weight: 700; }

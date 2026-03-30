@@ -1,0 +1,8 @@
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "配件分类",
+  "onReachBottomDistance": 100,
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light"
+}
+

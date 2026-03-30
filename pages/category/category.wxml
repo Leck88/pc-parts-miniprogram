@@ -1,0 +1,186 @@
+<!-- pages/category/category.wxml -->
+<view class="page">
+
+  <!-- 顶部搜索 -->
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="在分类中搜索…"
+      value="{{keyword}}"
+      bindinput="onSearchInput"
+    />
+    <text class="search-clear" wx:if="{{keyword}}" bindtap="onSearchClear">✕</text>
+    <text wx:else class="search-ico">🔍</text>
+  </view>
+
+  <view class="main-layout">
+
+    <!-- 左侧分类导航 -->
+    <scroll-view class="left-nav" scroll-y>
+      <view
+        class="nav-item {{selectedCategory === item.id ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onCategoryTap"
+        style="border-left-color: {{selectedCategory === item.id ? item.color : 'transparent'}}"
+      >
+        <text class="nav-icon">{{item.icon}}</text>
+        <text class="nav-name">{{item.name}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- 右侧内容区 -->
+    <view class="right-content">
+
+      <!-- 排序栏 -->
+      <view class="sort-bar">
+        <picker mode="selector" range="{{['销量优先','价格最低','价格最高','评分最高']}}" bindchange="onSortChange">
+          <view class="sort-btn">
+            <text>排序</text>
+            <text class="sort-arrow">⌄</text>
+          </view>
+        </picker>
+        <text class="result-count">共{{totalCount}}件</text>
+      </view>
+
+      <!-- 价格区间快捷筛选 -->
+      <scroll-view class="price-filter-bar" scroll-x>
+        <view
+          class="price-tag {{priceRange === idx ? 'price-tag-active' : ''}}"
+          wx:for="{{priceRangeLabels}}"
+          wx:key="*this"
+          wx:for-index="idx"
+          bindtap="onPriceRangeTap"
+          data-idx="{{idx}}"
+        >{{item}}</view>
+      </scroll-view>
+
+      <!-- 商品列表 -->
+      <view class="product-list" wx:if="{{products.length > 0}}">
+        <view
+          class="product-card"
+          wx:for="{{products}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onProductTap"
+        >
+          <!-- 顶部：品牌 + 标签 -->
+          <view class="card-top">
+            <text class="card-brand">{{item.brand}}</text>
+            <view class="card-tags">
+              <text class="card-tag" wx:if="{{item.tags[0]}}">{{item.tags[0]}}</text>
+              <text class="card-tag secondary" wx:if="{{item.tags[1]}}">{{item.tags[1]}}</text>
+            </view>
+          </view>
+          <!-- 商品名 -->
+          <text class="card-name">{{item.name}}</text>
+          <!-- 副标题/规格 -->
+          <text class="card-sub">{{item.subtitle}}</text>
+          <!-- 底部：评分销量 + 价格 + 按钮 -->
+          <view class="card-bottom">
+            <view class="card-left-info">
+              <view class="card-price-row">
+                <text class="card-price">¥{{item.price}}</text>
+                <text class="card-old">¥{{item.originalPrice}}</text>
+              </view>
+              <view class="card-meta">
+                <text class="card-rating">⭐ {{item.rating}}</text>
+                <text class="card-sales">已售 {{item.sales}}</text>
+              </view>
+            </view>
+            <view class="card-buy-row">
+              <view class="btn-taobao" catchtap="onBuyTaobao" data-id="{{item.id}}">淘宝</view>
+              <view class="btn-jd" catchtap="onBuyJD" data-id="{{item.id}}">京东</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty" wx:else>
+        <text class="empty-icon">🔍</text>
+        <text class="empty-text">没有找到相关商品</text>
+      </view>
+
+      <!-- 加载更多提示（必须在 right-content 里面）-->
+      <view class="load-more" wx:if="{{hasMore}}">
+        <text class="load-more-text">上拉加载更多...</text>
+      </view>
+      <view class="load-more" wx:elif="{{products.length > 0}}">
+        <text class="load-more-text">— 已显示全部商品 —</text>
+      </view>
+
+    </view>
+
+  </view>
+
+  <!-- 返回顶部按钮 -->
+  <view class="back-top-btn" wx:if="{{showBackTop}}" bindtap="onBackTop">
+    <text class="back-top-ico">↑</text>
+  </view>
+
+  <!-- 购买引导弹窗（新版）-->
+  <view class="buy-mask" wx:if="{{showBuyModal}}" bindtap="onCloseBuyModal">
+    <view class="buy-popup" catchtap="noop">
+
+      <!-- 顶部色条 -->
+      <view class="buy-topbar {{buyModalType === 'taobao' ? 'topbar-taobao' : 'topbar-jd'}}"></view>
+
+      <!-- 标题行 -->
+      <view class="buy-title-row">
+        <view class="buy-platform-badge {{buyModalType === 'taobao' ? 'badge-taobao' : 'badge-jd'}}">
+          <text>{{buyModalType === 'taobao' ? '淘宝' : '京东'}}</text>
+        </view>
+        <text class="buy-title-text">3步完成购买</text>
+        <view class="buy-countdown-circle">
+          <text class="buy-countdown-num">{{buyCountdown}}</text>
+        </view>
+      </view>
+
+      <!-- 关键词大字卡片 -->
+      <view class="buy-keyword-card">
+        <view class="buy-keyword-label-row">
+          <text class="buy-kw-check">✓</text>
+          <text class="buy-kw-label">关键词已复制到剪贴板</text>
+        </view>
+        <text class="buy-keyword-big">{{buyModalProduct.taobaoKeyword || buyModalProduct.name}}</text>
+      </view>
+
+      <!-- 步骤 -->
+      <view class="buy-steps-wrap">
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-done"><text>✓</text></view>
+          <view class="buy-step-line line-active"></view>
+          <view class="buy-step-body">
+            <text class="buy-step-title">关键词已复制</text>
+          </view>
+        </view>
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-active"><text>2</text></view>
+          <view class="buy-step-line"></view>
+          <view class="buy-step-body">
+            <text class="buy-step-title">打开{{buyModalType === 'taobao' ? '淘宝' : '京东'}} App</text>
+          </view>
+        </view>
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-pending"><text>3</text></view>
+          <view class="buy-step-line buy-step-line-last"></view>
+          <view class="buy-step-body">
+            <text class="buy-step-title">搜索框粘贴 → 搜索 → 下单</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 按钮区 -->
+      <view class="buy-actions">
+        <view class="buy-btn-detail" bindtap="onProductTap" data-id="{{buyModalProduct.id}}">查看详情</view>
+        <view class="buy-btn-ok {{buyModalType === 'taobao' ? 'btn-ok-taobao' : 'btn-ok-jd'}}" bindtap="onCloseBuyModal">
+          <text>已了解，去购买</text>
+        </view>
+      </view>
+
+    </view>
+  </view>
+
+</view>

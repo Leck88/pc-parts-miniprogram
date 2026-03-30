@@ -1,0 +1,292 @@
+<!-- pages/detail/detail.wxml -->
+
+<!-- 商品不存在时的容错页 -->
+<view class="not-found" wx:if="{{!product}}">
+  <text class="nf-icon">🔍</text>
+  <text class="nf-title">商品不存在</text>
+  <text class="nf-sub">该商品可能已下架或链接有误</text>
+  <view class="nf-back-btn" bindtap="onGoBack">← 返回上一页</view>
+</view>
+
+<view class="page" wx:if="{{product}}">
+
+  <!-- 商品图区 -->
+  <view class="product-hero">
+    <!-- 返回按钮 -->
+    <view class="hero-back-btn" bindtap="onGoBack">
+      <text>‹</text>
+    </view>
+    <view class="product-hero-img">
+      <text class="hero-icon">{{catIcon}}</text>
+    </view>
+    <!-- 品牌角标 -->
+    <view class="brand-badge">
+      <text>{{product.brand}}</text>
+    </view>
+    <!-- 分享按钮 -->
+    <view class="hero-share-btn" bindtap="onShowSharePoster">
+      <text>海报</text>
+    </view>
+    <!-- 收藏按钮 -->
+    <view class="hero-fav-btn {{isFavorited ? 'hero-fav-active' : ''}}" bindtap="onToggleFavorite">
+      <text>{{isFavorited ? '❤️' : '🤍'}}</text>
+    </view>
+  </view>
+
+  <!-- 商品基本信息 -->
+  <view class="info-section">
+    <text class="product-name">{{product.name}}</text>
+    <text class="product-subtitle">{{product.subtitle}}</text>
+
+    <!-- 标签 -->
+    <view class="tags-row">
+      <text
+        class="tag tag-blue"
+        wx:for="{{product.tags}}"
+        wx:key="*this"
+        wx:for-item="tag"
+      >{{tag}}</text>
+    </view>
+
+    <!-- 价格区 -->
+    <view class="price-section">
+      <view class="price-main">
+        <text class="price-label">促销价</text>
+        <text class="price-symbol">¥</text>
+        <text class="price-num">{{product.price}}</text>
+      </view>
+      <view class="price-sub">
+        <text class="price-origin">原价 ¥{{product.originalPrice}}</text>
+        <view class="discount-tag">
+          <text>省¥{{product.originalPrice - product.price}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 评分销量 -->
+    <view class="meta-row">
+      <view class="meta-item">
+        <text class="meta-icon">⭐</text>
+        <text class="meta-val">{{product.rating}}分</text>
+      </view>
+      <view class="meta-sep"></view>
+      <view class="meta-item">
+        <text class="meta-icon">📦</text>
+        <text class="meta-val">已售 {{product.sales}} 件</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 购买按钮区（核心盈利入口）-->
+  <view class="buy-section">
+    <view class="buy-hint">
+      <text>🛒 点击按钮，关键词已自动复制</text>
+      <text class="buy-hint-sub">去对应APP搜索购买，享受最低价格</text>
+    </view>
+    <view class="buy-btns">
+      <button class="btn-taobao" bindtap="onBuyTaobao">
+        <text class="btn-platform-icon">🧡</text>
+        <view class="btn-text-wrap">
+          <text class="btn-main-text">淘宝购买</text>
+          <text class="btn-sub-text">复制关键词 去淘宝搜</text>
+        </view>
+      </button>
+      <button class="btn-jd" bindtap="onBuyJD">
+        <text class="btn-platform-icon">❤️</text>
+        <view class="btn-text-wrap">
+          <text class="btn-main-text">京东购买</text>
+          <text class="btn-sub-text">复制关键词 去京东搜</text>
+        </view>
+      </button>
+    </view>
+  </view>
+
+  <!-- 商品描述 -->
+  <view class="detail-section">
+    <view class="detail-title">
+      <text class="detail-title-bar"></text>
+      <text>商品介绍</text>
+    </view>
+    <text class="detail-desc">{{product.description}}</text>
+  </view>
+
+  <!-- 规格参数 -->
+  <view class="detail-section">
+    <view class="detail-title">
+      <text class="detail-title-bar"></text>
+      <text>规格参数</text>
+    </view>
+    <view class="specs-table">
+      <view
+        class="spec-row {{index % 2 === 0 ? 'spec-row-even' : ''}}"
+        wx:for="{{specKeys}}"
+        wx:key="*this"
+        wx:for-item="key"
+        wx:for-index="index"
+      >
+        <text class="spec-key">{{key}}</text>
+        <text class="spec-val">{{product.specs[key]}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 购买须知 -->
+  <view class="notice-section">
+    <view class="notice-title">📋 购买须知</view>
+    <view class="notice-list">
+      <text class="notice-item">• 本平台为电商导购平台，商品由淘宝/京东等平台销售</text>
+      <text class="notice-item">• 点击购买后，关键词会自动复制到剪贴板</text>
+      <text class="notice-item">• 请打开淘宝/京东APP，粘贴搜索即可购买</text>
+      <text class="notice-item">• 价格以实际购买平台为准，可能存在波动</text>
+      <text class="notice-item">• 如需售后，请联系商品所在平台客服</text>
+    </view>
+  </view>
+
+  <!-- 底部占位（防止被购买按钮遮挡）-->
+  <view style="height: 160rpx;"></view>
+
+  <!-- 底部固定购买栏 -->
+  <view class="bottom-bar">
+    <view class="bottom-left">
+      <view class="bottom-price-wrap">
+        <text class="bottom-price-tag">促销价</text>
+        <view class="bottom-price-row">
+          <text class="bottom-price-symbol">¥</text>
+          <text class="bottom-price-num">{{product.price}}</text>
+        </view>
+      </view>
+      <text class="bottom-save-tip">比原价省¥{{product.originalPrice - product.price}}</text>
+    </view>
+    <view class="bottom-btns">
+      <button class="bottom-btn-compare" bindtap="onAddToCompare">
+        <text>对比</text>
+      </button>
+      <button class="bottom-btn-taobao" bindtap="onBuyTaobao">
+        <text class="bottom-btn-icon">🧡</text>
+        <text>淘宝</text>
+      </button>
+      <button class="bottom-btn-jd" bindtap="onBuyJD">
+        <text class="bottom-btn-icon">❤️</text>
+        <text>京东</text>
+      </button>
+    </view>
+  </view>
+
+</view>
+
+<!-- ===== 分享海报弹窗 ===== -->
+<view class="poster-mask" wx:if="{{showPoster}}" bindtap="onClosePoster">
+  <view class="poster-popup" catchtap="noop">
+    <view class="poster-title-bar">
+      <text class="poster-title-txt">商品海报</text>
+      <view class="poster-close-btn" bindtap="onClosePoster"><text>✕</text></view>
+    </view>
+
+    <!-- Canvas 画布（生成后隐藏，展示图片）-->
+    <canvas
+      type="2d"
+      id="shareCanvas"
+      class="share-canvas-hidden"
+      style="width: 375px; height: 600px;"
+    ></canvas>
+
+    <!-- 生成的海报预览图 -->
+    <view class="poster-preview-wrap">
+      <image
+        wx:if="{{posterImagePath}}"
+        class="poster-preview-img"
+        src="{{posterImagePath}}"
+        mode="aspectFit"
+      />
+      <view class="poster-loading" wx:if="{{posterLoading}}">
+        <text class="poster-loading-ico">⏳</text>
+        <text class="poster-loading-txt">海报生成中...</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="poster-actions">
+      <button class="poster-btn-save" bindtap="onSavePoster" wx:if="{{posterImagePath}}">
+        <text>💾 保存到相册</text>
+      </button>
+      <button class="poster-btn-forward" open-type="share" wx:if="{{posterImagePath}}">
+        <text>📤 转发给朋友</text>
+      </button>
+    </view>
+  </view>
+</view>
+<view class="guide-mask {{showGuide ? 'guide-mask-in' : ''}}" wx:if="{{showGuide}}" bindtap="onMaskTap">
+  <view class="guide-popup {{showGuide ? 'guide-popup-in' : ''}}" catchtap="noop">
+
+    <!-- 顶部色条 -->
+    <view class="guide-topbar {{guideType === 'taobao' ? 'topbar-taobao' : 'topbar-jd'}}"></view>
+
+    <!-- 标题区 -->
+    <view class="guide-title-row">
+      <view class="guide-platform-badge {{guideType === 'taobao' ? 'badge-taobao' : 'badge-jd'}}">
+        <text>{{guideType === 'taobao' ? '淘宝' : '京东'}}</text>
+      </view>
+      <text class="guide-title-text">3步完成购买</text>
+      <view class="guide-countdown-circle">
+        <text class="guide-countdown-num">{{guideCountdown}}</text>
+      </view>
+    </view>
+
+    <!-- 关键词大字展示 -->
+    <view class="guide-keyword-card">
+      <view class="guide-keyword-label">
+        <text class="guide-kw-icon">✓</text>
+        <text>关键词已复制到剪贴板</text>
+      </view>
+      <text class="guide-keyword-big">{{copiedKeyword}}</text>
+      <view class="guide-copy-again" bindtap="onCopyAgain">
+        <text>重新复制</text>
+      </view>
+    </view>
+
+    <!-- 步骤 -->
+    <view class="guide-steps-wrap">
+      <view class="guide-step-item">
+        <view class="guide-step-dot dot-done">
+          <text>✓</text>
+        </view>
+        <view class="guide-step-line line-active"></view>
+        <view class="guide-step-body">
+          <text class="guide-step-title">关键词已复制</text>
+          <text class="guide-step-desc">剪贴板已就绪</text>
+        </view>
+      </view>
+      <view class="guide-step-item">
+        <view class="guide-step-dot dot-active">
+          <text>2</text>
+        </view>
+        <view class="guide-step-line"></view>
+        <view class="guide-step-body">
+          <text class="guide-step-title">打开{{guideType === 'taobao' ? '淘宝' : '京东'}} App</text>
+          <text class="guide-step-desc">点击手机桌面图标</text>
+        </view>
+      </view>
+      <view class="guide-step-item">
+        <view class="guide-step-dot dot-pending">
+          <text>3</text>
+        </view>
+        <view class="guide-step-line guide-step-line-last"></view>
+        <view class="guide-step-body">
+          <text class="guide-step-title">搜索框粘贴搜索</text>
+          <text class="guide-step-desc">长按搜索框 → 粘贴 → 搜索 → 下单</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="guide-actions">
+      <view class="guide-btn-close" bindtap="onCloseGuide">
+        <text>关闭（{{guideCountdown}}s）</text>
+      </view>
+      <view class="guide-btn-ok {{guideType === 'taobao' ? 'btn-ok-taobao' : 'btn-ok-jd'}}" bindtap="onCloseGuide">
+        <text>已了解，去购买</text>
+      </view>
+    </view>
+
+  </view>
+</view>

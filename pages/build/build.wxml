@@ -1,0 +1,432 @@
+<!-- pages/build/build.wxml - 配机向导 -->
+<view class="page">
+
+  <!-- ===== 开始页 step=0 ===== -->
+  <block wx:if="{{step === 0}}">
+    <view class="start-hero">
+      <text class="start-emoji">🖥️</text>
+      <text class="start-title">配机向导</text>
+      <text class="start-sub">从处理器到整机，帮你选出最适合的配置</text>
+    </view>
+
+    <view class="start-cards">
+      <view class="start-card card-recommend" bindtap="goBudget">
+        <view class="scard-left">
+          <text class="scard-icon">🧠</text>
+          <view class="scard-text">
+            <text class="scard-title">智能推荐</text>
+            <text class="scard-desc">告诉我预算和用途，我给你出配置单</text>
+          </view>
+        </view>
+        <text class="scard-arrow">›</text>
+      </view>
+
+      <view class="start-card card-diy" bindtap="goDiy">
+        <view class="scard-left">
+          <text class="scard-icon">🔧</text>
+          <view class="scard-text">
+            <text class="scard-title">DIY自选配</text>
+            <text class="scard-desc">处理器→主板→内存→显卡，自己一步步选</text>
+          </view>
+        </view>
+        <text class="scard-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 热门套餐 -->
+    <view class="section">
+      <view class="section-hd">
+        <text class="section-title">🔥 热门套餐</text>
+      </view>
+      <view class="preset-list">
+        <view class="preset-item" bindtap="goBudget">
+          <view class="preset-badge">学生党</view>
+          <text class="preset-name">5000元 性价比游戏本</text>
+          <text class="preset-desc">RTX 4060 · 16G · 512G高速固态</text>
+          <text class="preset-price">约¥5499起</text>
+        </view>
+        <view class="preset-item" bindtap="goBudget">
+          <view class="preset-badge hot">热门</view>
+          <text class="preset-name">8000元 全能游戏本</text>
+          <text class="preset-desc">RTX 4070 · 32G · 1TB高速固态</text>
+          <text class="preset-price">约¥8499起</text>
+        </view>
+        <view class="preset-item" bindtap="goBudget">
+          <view class="preset-badge pro">专业</view>
+          <text class="preset-name">15000元 创作旗舰</text>
+          <text class="preset-desc">i9/R9 · RTX 4090 · 64G · 2TB</text>
+          <text class="preset-price">约¥14999起</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 配件单品入口 -->
+    <view class="section">
+      <view class="section-hd">
+        <text class="section-title">🔩 单独选配件</text>
+      </view>
+      <view class="parts-grid">
+        <view class="parts-item" bindtap="onGoCategory" data-cat="cpu">
+          <text class="parts-icon">⚙️</text>
+          <text class="parts-name">处理器</text>
+        </view>
+        <view class="parts-item" bindtap="onGoCategory" data-cat="gpu">
+          <text class="parts-icon">🎮</text>
+          <text class="parts-name">显卡</text>
+        </view>
+        <view class="parts-item" bindtap="onGoCategory" data-cat="memory">
+          <text class="parts-icon">💾</text>
+          <text class="parts-name">内存</text>
+        </view>
+        <view class="parts-item" bindtap="onGoCategory" data-cat="motherboard">
+          <text class="parts-icon">🔧</text>
+          <text class="parts-name">主板</text>
+        </view>
+        <view class="parts-item" bindtap="onGoCategory" data-cat="storage">
+          <text class="parts-icon">💿</text>
+          <text class="parts-name">硬盘</text>
+        </view>
+        <view class="parts-item" bindtap="onGoCategory" data-cat="psu">
+          <text class="parts-icon">⚡</text>
+          <text class="parts-name">电源</text>
+        </view>
+        <view class="parts-item" bindtap="onGoCategory" data-cat="case">
+          <text class="parts-icon">🗄️</text>
+          <text class="parts-name">机箱</text>
+        </view>
+        <view class="parts-item" bindtap="onGoCategory" data-cat="cooler">
+          <text class="parts-icon">❄️</text>
+          <text class="parts-name">散热器</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 预算选择 step=1 ===== -->
+  <block wx:if="{{step === 1}}">
+    <view class="wizard-header">
+      <view class="back-btn" bindtap="goBack">‹ 返回</view>
+      <text class="wizard-title">选择预算</text>
+      <text class="wizard-step">1/2</text>
+    </view>
+    <text class="wizard-hint">你准备花多少钱？</text>
+
+    <view class="budget-list">
+      <view
+        class="budget-item {{selectedBudget === index ? 'selected' : ''}}"
+        wx:for="{{budgets}}"
+        wx:key="id"
+        data-idx="{{index}}"
+        bindtap="onBudgetSelect"
+      >
+        <text class="budget-icon">{{item.icon}}</text>
+        <view class="budget-info">
+          <text class="budget-label">{{item.label}}</text>
+          <text class="budget-desc">{{item.desc}}</text>
+        </view>
+        <view class="budget-check" wx:if="{{selectedBudget === index}}">✓</view>
+      </view>
+    </view>
+
+    <view class="wizard-next-btn {{selectedBudget >= 0 ? 'active' : ''}}" bindtap="onBudgetNext">
+      下一步：选用途 →
+    </view>
+  </block>
+
+  <!-- ===== 用途选择 step=2 ===== -->
+  <block wx:if="{{step === 2}}">
+    <view class="wizard-header">
+      <view class="back-btn" bindtap="goBack">‹ 返回</view>
+      <text class="wizard-title">主要用途</text>
+      <text class="wizard-step">2/2</text>
+    </view>
+    <text class="wizard-hint">你主要用来做什么？</text>
+
+    <view class="usage-grid">
+      <view
+        class="usage-item {{selectedUsage === index ? 'selected' : ''}}"
+        wx:for="{{usages}}"
+        wx:key="id"
+        data-idx="{{index}}"
+        bindtap="onUsageSelect"
+      >
+        <text class="usage-icon">{{item.icon}}</text>
+        <text class="usage-label">{{item.label}}</text>
+        <text class="usage-desc">{{item.desc}}</text>
+      </view>
+    </view>
+
+    <view class="wizard-next-btn {{selectedUsage >= 0 ? 'active' : ''}}" bindtap="onUsageNext">
+      生成专属配置单 →
+    </view>
+  </block>
+
+  <!-- ===== 配置结果 step=3 ===== -->
+  <block wx:if="{{step === 3}}">
+    <view class="wizard-header">
+      <view class="back-btn" bindtap="goBack">‹ 重新选</view>
+      <text class="wizard-title">专属配置单</text>
+      <view class="share-btn" bindtap="onShareAppMessage">分享</view>
+    </view>
+
+    <!-- 方案Tab -->
+    <view class="scheme-tabs" wx:if="{{schemes.length > 1}}">
+      <view
+        class="scheme-tab {{activeScheme === index ? 'active' : ''}}"
+        wx:for="{{schemes}}"
+        wx:key="id"
+        data-idx="{{index}}"
+        bindtap="onSchemeTab"
+      >
+        <text>{{item.label}}</text>
+        <text class="scheme-hot-badge" wx:if="{{item.badge}}">{{item.badge}}</text>
+      </view>
+    </view>
+
+    <!-- 方案内容 -->
+    <block wx:for="{{schemes}}" wx:key="id">
+      <view wx:if="{{activeScheme === index}}">
+        <view class="total-bar">
+          <text class="total-label">预计总价</text>
+          <text class="total-price">¥{{item.totalPrice}}</text>
+        </view>
+
+        <!-- 主机 -->
+        <view class="result-section">
+          <text class="result-sec-title">💻 主机推荐</text>
+          <view class="result-product-card">
+            <view class="rpc-info">
+              <text class="rpc-name">{{item.main.name}}</text>
+              <text class="rpc-sub">{{item.main.subtitle}}</text>
+              <view class="rpc-tags">
+                <text class="rpc-tag" wx:for="{{item.main.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+              </view>
+            </view>
+            <view class="rpc-right">
+              <text class="rpc-price">¥{{item.main.price}}</text>
+              <view class="buy-btn" bindtap="onBuyItem" data-id="{{item.main.id}}">去购买</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 搭配外设 -->
+        <view class="result-section" wx:if="{{item.peripherals.length > 0}}">
+          <text class="result-sec-title">🔌 推荐搭配</text>
+          <view class="result-product-card" wx:for="{{item.peripherals}}" wx:key="id" wx:for-item="peri">
+            <view class="rpc-info">
+              <text class="rpc-cat-tag">{{peri.catLabel}}</text>
+              <text class="rpc-name">{{peri.name}}</text>
+              <text class="rpc-sub">{{peri.subtitle}}</text>
+            </view>
+            <view class="rpc-right">
+              <text class="rpc-price">¥{{peri.price}}</text>
+              <view class="buy-btn-sm" bindtap="onBuyItem" data-id="{{peri.id}}">购买</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="buy-all-btn" bindtap="onBuyScheme">🛒 复制主机购买链接（淘宝联盟）</view>
+        <text class="buy-tip">复制链接后，打开淘宝App粘贴搜索即可下单</text>
+      </view>
+    </block>
+  </block>
+
+  <!-- ===== DIY选配 step=4 ===== -->
+  <block wx:if="{{step === 4}}">
+    <view class="wizard-header">
+      <view class="back-btn" bindtap="onDiyBack">‹ 返回</view>
+      <text class="wizard-title">{{diyPartIcons[diyStep]}} 选{{diyPartNames[diyStep]}}</text>
+      <text class="wizard-step">{{diyStep+1}}/{{diyParts.length}}</text>
+    </view>
+
+    <!-- 进度条 -->
+    <view class="diy-progress-bar">
+      <view class="diy-progress-fill" style="width:{{(diyStep+1)/diyParts.length*100}}%"></view>
+    </view>
+
+    <!-- 已选总价 -->
+    <view class="diy-summary-row" wx:if="{{diyTotal > 0}}">
+      <text class="diy-summary-label">已选配件预计</text>
+      <text class="diy-summary-price">¥{{diyTotal}}</text>
+    </view>
+
+    <!-- CPU平台切换 -->
+    <view class="platform-tabs" wx:if="{{diyParts[diyStep] === 'cpu'}}">
+      <view class="plat-tab {{cpuPlatform === 'all' ? 'active' : ''}}" bindtap="onCpuPlatform" data-plat="all">全部</view>
+      <view class="plat-tab intel {{cpuPlatform === 'intel' ? 'active intel-active' : ''}}" bindtap="onCpuPlatform" data-plat="intel">
+        <text>🔵 Intel</text>
+      </view>
+      <view class="plat-tab amd {{cpuPlatform === 'amd' ? 'active amd-active' : ''}}" bindtap="onCpuPlatform" data-plat="amd">
+        <text>🔴 AMD</text>
+      </view>
+    </view>
+
+    <!-- GPU平台切换 -->
+    <view class="platform-tabs" wx:if="{{diyParts[diyStep] === 'gpu'}}">
+      <view class="plat-tab {{gpuPlatform === 'all' ? 'active' : ''}}" bindtap="onGpuPlatform" data-plat="all">全部</view>
+      <view class="plat-tab nvidia {{gpuPlatform === 'nvidia' ? 'active nvidia-active' : ''}}" bindtap="onGpuPlatform" data-plat="nvidia">
+        <text>🟢 NVIDIA</text>
+      </view>
+      <view class="plat-tab amd {{gpuPlatform === 'amd' ? 'active amd-active' : ''}}" bindtap="onGpuPlatform" data-plat="amd">
+        <text>🔴 AMD</text>
+      </view>
+    </view>
+
+    <!-- 搜索框 -->
+    <view class="diy-search-bar">
+      <text class="diy-search-ico">🔍</text>
+      <input
+        class="diy-search-input"
+        placeholder="搜索型号、品牌、参数…"
+        placeholder-class="diy-search-ph"
+        value="{{diySearch}}"
+        bindinput="onDiySearch"
+        confirm-type="search"
+      />
+      <view class="diy-search-clear" wx:if="{{diySearch}}" bindtap="onDiySearchClear">✕</view>
+    </view>
+
+    <!-- 零件列表 -->
+    <view class="diy-options" wx:if="{{diyOptions.length > 0}}">
+      <view
+        class="diy-option {{diySelections[diyParts[diyStep]] && diySelections[diyParts[diyStep]].id === item.id ? 'selected' : ''}}"
+        wx:for="{{diyOptions}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onDiySelect"
+      >
+        <!-- 平台徽标 -->
+        <view class="diy-opt-brand-badge" wx:if="{{item.brand === 'Intel'}}">
+          <text class="badge-intel">INTEL</text>
+        </view>
+        <view class="diy-opt-brand-badge" wx:elif="{{item.brand === 'AMD'}}">
+          <text class="badge-amd">AMD</text>
+        </view>
+        <view class="diy-opt-brand-badge" wx:elif="{{item.brand === '英伟达'}}">
+          <text class="badge-nvidia">NVIDIA</text>
+        </view>
+
+        <view class="diy-opt-info">
+          <text class="diy-opt-name">{{item.name}}</text>
+          <text class="diy-opt-sub">{{item.subtitle}}</text>
+          <view class="diy-opt-tags">
+            <text wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag" class="diy-opt-tag">{{tag}}</text>
+          </view>
+        </view>
+        <view class="diy-opt-right">
+          <text class="diy-opt-price">¥{{item.price}}</text>
+          <view class="diy-opt-buy" catchtap="onBuyItem" data-id="{{item.id}}">购买</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态：搜索无结果 -->
+    <view class="diy-empty" wx:elif="{{diySearch}}">
+      <text class="empty-icon">🔍</text>
+      <text class="empty-text">没找到"{{diySearch}}"，换个关键词试试</text>
+    </view>
+
+    <!-- 空状态：该品类暂无商品 -->
+    <view class="diy-no-stock" wx:else>
+      <view class="no-stock-card">
+        <text class="no-stock-icon">⚠️</text>
+        <view class="no-stock-info">
+          <text class="no-stock-title">{{diyPartNames[diyStep]}} 暂无适配商品</text>
+          <text class="no-stock-desc">当前库中尚未收录该品类，可点击"跳过"继续，或去分类页浏览</text>
+        </view>
+      </view>
+      <view class="no-stock-action" bindtap="onGoCategory" data-cat="{{diyParts[diyStep]}}">
+        <text class="no-stock-action-text">前往分类页查看 →</text>
+      </view>
+    </view>
+
+    <view class="diy-btns">
+      <view class="diy-skip-btn" bindtap="onDiySkip">跳过此项</view>
+      <view
+        class="diy-next-btn {{diySelections[diyParts[diyStep]] ? 'active' : ''}}"
+        bindtap="onDiyNext"
+      >{{diyStep < diyParts.length - 1 ? '下一步' : '查看配置单'}} →</view>
+    </view>
+  </block>
+
+  <!-- ===== DIY结果 step=5 ===== -->
+  <block wx:if="{{step === 5}}">
+    <view class="wizard-header">
+      <view class="back-btn" bindtap="onDiyBack">‹ 修改</view>
+      <text class="wizard-title">我的配置单</text>
+      <view class="share-btn" bindtap="onShareAppMessage">分享</view>
+    </view>
+
+    <view class="total-bar">
+      <text class="total-label">配件总价（参考）</text>
+      <text class="total-price">¥{{diyTotal}}</text>
+    </view>
+
+    <!-- 配置完整度提示 -->
+    <view class="completeness-bar" wx:if="{{diySelectedCount > 0}}">
+      <view class="completeness-fill" style="width: {{diySelectedCount * 100 / diyParts.length}}%"></view>
+      <text class="completeness-text">已选 {{diySelectedCount}}/{{diyParts.length}} 个配件</text>
+    </view>
+
+    <view class="diy-result-list">
+      <block wx:for="{{diyParts}}" wx:key="*this">
+        <!-- 已选配件 -->
+        <view class="diy-result-item" wx:if="{{diySelections[item]}}">
+          <view class="dri-left">
+            <text class="dri-icon">{{diyPartIcons[index]}}</text>
+            <view>
+              <text class="dri-cat">{{diyPartNames[index]}}</text>
+              <text class="dri-name">{{diySelections[item].name}}</text>
+            </view>
+          </view>
+          <view class="dri-right">
+            <text class="dri-price">¥{{diySelections[item].price}}</text>
+            <view class="buy-btn-sm" bindtap="onBuyItem" data-id="{{diySelections[item].id}}">购买</view>
+          </view>
+        </view>
+        <!-- 未选/跳过的配件 -->
+        <view class="diy-result-item skipped" wx:else>
+          <view class="dri-left">
+            <text class="dri-icon dri-icon-dim">{{diyPartIcons[index]}}</text>
+            <view>
+              <text class="dri-cat">{{diyPartNames[index]}}</text>
+              <text class="dri-name-skip">未选配 / 暂无适配商品</text>
+            </view>
+          </view>
+          <view class="dri-right">
+            <view class="skip-tag">跳过</view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <text class="buy-tip" style="margin-top:24rpx">点击"购买"复制淘宝联盟链接，打开淘宝App粘贴搜索即可下单 💰</text>
+
+    <!-- 底部操作区 -->
+    <view class="diy-result-actions">
+      <view class="diy-action-restart" bindtap="goDiy">
+        <text>🔄 重新配置</text>
+      </view>
+      <view class="diy-action-copy-all" bindtap="onCopyAllDiy">
+        <text>📋 复制全部清单</text>
+      </view>
+    </view>
+
+  </block>
+
+  <!-- ===== 复制链接弹窗 ===== -->
+  <view class="modal-mask" wx:if="{{showCopyModal}}" bindtap="onCloseCopyModal">
+    <view class="modal-box" catchtap="noop">
+      <text class="modal-icon">✅</text>
+      <text class="modal-title">链接已复制</text>
+      <text class="modal-product">{{copyModalText}}</text>
+      <text class="modal-guide">请打开「淘宝App」在搜索框粘贴，即可找到商品下单</text>
+      <view class="modal-tip-box">
+        <text class="modal-tip-label">已复制内容：</text>
+        <text class="modal-tip-content">{{copyModalLink}}</text>
+      </view>
+      <view class="modal-close-btn" bindtap="onCloseCopyModal">我知道了</view>
+    </view>
+  </view>
+
+</view>

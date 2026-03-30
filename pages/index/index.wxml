@@ -1,0 +1,334 @@
+<!-- pages/index/index.wxml  高端科技风 -->
+<view class="page">
+
+  <!-- ============ 顶部搜索栏 ============ -->
+  <view class="top-bar">
+    <view class="top-logo">
+      <view class="logo-dot"></view>
+      <text class="logo-text">极客配件</text>
+    </view>
+    <view class="top-right-btns">
+      <view class="top-fav-btn" bindtap="onFavoriteTap">
+        <text class="top-fav-ico">🤍</text>
+        <text class="top-fav-txt">收藏</text>
+      </view>
+      <view class="search-box" bindtap="onSearchTap">
+        <text class="search-ico">◎</text>
+        <text class="search-hint">搜索配件 · 品牌 · 型号</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 配机向导横幅 ============ -->
+  <view class="build-banner" bindtap="onBuildTap">
+    <view class="build-glow"></view>
+    <view class="build-content">
+      <view class="build-left">
+        <text class="build-badge">AI 智能配机</text>
+        <text class="build-title">专属配置单</text>
+        <text class="build-sub">告诉我预算 · 秒出最优方案</text>
+      </view>
+      <view class="build-right">
+        <view class="build-chip">
+          <text class="build-chip-ico">▶</text>
+          <text>立即配机</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 轮播图 ============ -->
+  <swiper
+    class="banner-swiper"
+    autoplay circular
+    indicator-dots
+    indicator-color="rgba(255,255,255,0.3)"
+    indicator-active-color="#4361ee"
+    interval="4000"
+    bindchange="onBannerChange"
+  >
+    <swiper-item wx:for="{{banners}}" wx:key="id" bindtap="onBannerTap" data-link="{{item.link}}">
+      <view class="banner-item" style="background: {{item.color}}">
+        <view class="banner-noise"></view>
+        <view class="banner-content">
+          <text class="banner-eyebrow">{{item.subtitle}}</text>
+          <text class="banner-title">{{item.title}}</text>
+          <view class="banner-cta">查看详情</view>
+        </view>
+        <view class="banner-deco">
+          <view class="banner-circle c1"></view>
+          <view class="banner-circle c2"></view>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <!-- ============ 快速分类 ============ -->
+  <view class="section">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent"></view>
+        <text class="section-title">全部分类</text>
+      </view>
+      <text class="section-more" bindtap="onCategoryTap" data-id="all">更多 ›</text>
+    </view>
+    <view class="cat-grid">
+      <view
+        class="cat-item"
+        wx:for="{{categories}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onCategoryTap"
+      >
+        <view class="cat-icon-wrap" style="background: linear-gradient(135deg, {{item.color}}30, {{item.color}}10); border: 1rpx solid {{item.color}}40">
+          <text class="cat-icon">{{item.icon}}</text>
+        </view>
+        <text class="cat-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 品牌馆 ============ -->
+  <view class="section">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent"></view>
+        <text class="section-title">品牌馆</text>
+      </view>
+      <text class="section-more" bindtap="onBrandMoreTap">全部品牌 ›</text>
+    </view>
+    <scroll-view class="brand-scroll" scroll-x>
+      <view class="brand-list">
+        <view
+          class="brand-item"
+          wx:for="{{topBrands}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onBrandTap"
+        >
+          <view class="brand-logo" style="background: linear-gradient(135deg, {{item.color}}25, {{item.color}}08); border: 1rpx solid {{item.color}}45">
+            <text class="brand-text" style="color: {{item.color}}">{{item.short}}</text>
+          </view>
+          <text class="brand-name">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ============ 热门推荐 ============ -->
+  <view class="section">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent red"></view>
+        <text class="section-title">热门推荐</text>
+        <text class="section-sub-badge">按销量</text>
+      </view>
+    </view>
+    <scroll-view class="hot-scroll" scroll-x>
+      <view class="hot-list">
+        <view
+          class="hot-card"
+          wx:for="{{hotProducts}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onProductTap"
+        >
+          <!-- 排名角标 -->
+          <view class="hot-rank {{item.rank <= 3 ? 'hot-rank-top' : ''}}">
+            <text>{{item.rank}}</text>
+          </view>
+          <view class="hot-card-top">
+            <text class="hot-brand">{{item.brand}}</text>
+            <text class="hot-tag" wx:if="{{item.tags[0]}}">{{item.tags[0]}}</text>
+          </view>
+          <text class="hot-name">{{item.name}}</text>
+          <text class="hot-sub">{{item.subtitle}}</text>
+          <view class="hot-price-row">
+            <text class="hot-price">¥{{item.price}}</text>
+            <text class="hot-old">¥{{item.originalPrice}}</text>
+          </view>
+          <view class="hot-sales">已售 {{item.sales}} · ⭐{{item.rating}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ============ 今日精选 ============ -->
+  <view class="section">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent gold"></view>
+        <text class="section-title">今日精选</text>
+        <text class="section-sub-badge">评分最高</text>
+      </view>
+    </view>
+    <view class="picks-grid">
+      <view
+        class="pick-card"
+        wx:for="{{todayPicks}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onProductTap"
+      >
+        <view class="pick-card-top">
+          <text class="pick-brand">{{item.brand}}</text>
+          <text class="pick-score">⭐{{item.rating}}</text>
+        </view>
+        <text class="pick-name">{{item.name}}</text>
+        <text class="pick-sub">{{item.subtitle}}</text>
+        <view class="pick-bottom">
+          <text class="pick-price">¥{{item.price}}</text>
+          <view class="pick-buy-row">
+            <view class="pick-buy-tb" catchtap="onIndexBuyTaobao" data-id="{{item.id}}">淘宝</view>
+            <view class="pick-buy-jd" catchtap="onIndexBuyJD" data-id="{{item.id}}">京东</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 新品上架 ============ -->
+  <view class="section" style="margin-bottom: 30rpx">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent cyan"></view>
+        <text class="section-title">新品上架</text>
+      </view>
+    </view>
+    <view class="new-list">
+      <view
+        class="new-card"
+        wx:for="{{newProducts}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onProductTap"
+      >
+        <view class="new-info">
+          <view class="new-brand-row">
+            <text class="new-brand">{{item.brand}}</text>
+            <view class="new-badge">NEW</view>
+          </view>
+          <text class="new-name">{{item.name}}</text>
+          <text class="new-sub">{{item.subtitle}}</text>
+          <view class="new-bottom">
+            <text class="new-price">¥{{item.price}}</text>
+            <view class="new-buy-row">
+              <view class="new-buy-tb" catchtap="onIndexBuyTaobao" data-id="{{item.id}}">淘宝</view>
+              <view class="new-buy-jd" catchtap="onIndexBuyJD" data-id="{{item.id}}">京东</view>
+            </view>
+          </view>
+        </view>
+        <view class="new-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+</view>
+
+<!-- ============ 新用户引导蒙层 ============ -->
+<view class="onboarding-mask" wx:if="{{showOnboarding}}" bindtap="onOnboardingSkip">
+  <!-- 步骤指示器 -->
+  <view class="ob-dots" catchtap="noop">
+    <view class="ob-dot {{onboardingStep === 0 ? 'ob-dot-active' : ''}}"></view>
+    <view class="ob-dot {{onboardingStep === 1 ? 'ob-dot-active' : ''}}"></view>
+    <view class="ob-dot {{onboardingStep === 2 ? 'ob-dot-active' : ''}}"></view>
+  </view>
+
+  <!-- Step 0：欢迎 -->
+  <view class="ob-card ob-card-center" wx:if="{{onboardingStep === 0}}" catchtap="noop">
+    <view class="ob-glow-ring"></view>
+    <view class="ob-icon-wrap">
+      <text class="ob-icon">⚡</text>
+    </view>
+    <text class="ob-title">欢迎来到极客配件</text>
+    <text class="ob-desc">200+ 精选 PC 配件 · AI 智能配机向导\n帮你用最少的钱，组最强的机</text>
+    <view class="ob-next-btn" bindtap="onOnboardingNext">
+      <text>开始探索</text>
+      <text class="ob-arrow">→</text>
+    </view>
+    <view class="ob-skip" bindtap="onOnboardingSkip"><text>跳过</text></view>
+  </view>
+
+  <!-- Step 1：配机向导 -->
+  <view class="ob-card ob-card-top" wx:if="{{onboardingStep === 1}}" catchtap="noop">
+    <view class="ob-highlight-bar"></view>
+    <view class="ob-step-num"><text>2 / 3</text></view>
+    <text class="ob-title">AI 配机向导</text>
+    <text class="ob-desc">告诉我你的预算和用途\nAI 秒出最优配置，小白也能轻松上手</text>
+    <view class="ob-feature-list">
+      <view class="ob-feature-item"><text class="ob-f-ico">🎯</text><text>5档预算，6种用途</text></view>
+      <view class="ob-feature-item"><text class="ob-f-ico">🔧</text><text>DIY 自由搭配每个零件</text></view>
+      <view class="ob-feature-item"><text class="ob-f-ico">📋</text><text>一键复制完整配置清单</text></view>
+    </view>
+    <view class="ob-next-btn" bindtap="onOnboardingNext">
+      <text>下一步</text>
+      <text class="ob-arrow">→</text>
+    </view>
+    <view class="ob-skip" bindtap="onOnboardingSkip"><text>跳过</text></view>
+  </view>
+
+  <!-- Step 2：收藏对比 -->
+  <view class="ob-card ob-card-bottom" wx:if="{{onboardingStep === 2}}" catchtap="noop">
+    <view class="ob-highlight-bar ob-bar-pink"></view>
+    <view class="ob-step-num"><text>3 / 3</text></view>
+    <text class="ob-title">收藏 · 对比 · 决策</text>
+    <text class="ob-desc">看中了就收藏 ❤️\n最多选3款同类商品横向对比规格\n买最值的那个</text>
+    <view class="ob-feature-list">
+      <view class="ob-feature-item"><text class="ob-f-ico">❤️</text><text>商品详情页点击收藏</text></view>
+      <view class="ob-feature-item"><text class="ob-f-ico">⚖️</text><text>「对比」按钮加入对比池</text></view>
+      <view class="ob-feature-item"><text class="ob-f-ico">🛍️</text><text>一键跳转淘宝/京东购买</text></view>
+    </view>
+    <view class="ob-next-btn ob-btn-done" bindtap="onOnboardingNext">
+      <text>开始使用</text>
+      <text class="ob-arrow">✓</text>
+    </view>
+  </view>
+</view>
+
+<!-- 购买引导弹窗 -->
+<view class="buy-mask" wx:if="{{showBuyModal}}" bindtap="onCloseBuyModal">
+  <view class="buy-popup" catchtap="noop">
+    <view class="buy-topbar {{buyModalType === 'taobao' ? 'topbar-taobao' : 'topbar-jd'}}"></view>
+    <view class="buy-title-row">
+      <view class="buy-platform-badge {{buyModalType === 'taobao' ? 'badge-taobao' : 'badge-jd'}}">
+        <text>{{buyModalType === 'taobao' ? '淘宝' : '京东'}}</text>
+      </view>
+      <text class="buy-title-text">3步完成购买</text>
+      <view class="buy-countdown-circle">
+        <text class="buy-countdown-num">{{buyCountdown}}</text>
+      </view>
+    </view>
+    <view class="buy-keyword-card">
+      <view class="buy-keyword-label-row">
+        <text class="buy-kw-check">✓</text>
+        <text class="buy-kw-label">关键词已复制到剪贴板</text>
+      </view>
+      <text class="buy-keyword-big">{{buyModalProduct.taobaoKeyword || buyModalProduct.name}}</text>
+    </view>
+    <view class="buy-steps-wrap">
+      <view class="buy-step-item">
+        <view class="buy-step-dot dot-done"><text>✓</text></view>
+        <view class="buy-step-line line-active"></view>
+        <view class="buy-step-body"><text class="buy-step-title">关键词已复制</text></view>
+      </view>
+      <view class="buy-step-item">
+        <view class="buy-step-dot dot-active"><text>2</text></view>
+        <view class="buy-step-line"></view>
+        <view class="buy-step-body"><text class="buy-step-title">打开{{buyModalType === 'taobao' ? '淘宝' : '京东'}} App</text></view>
+      </view>
+      <view class="buy-step-item">
+        <view class="buy-step-dot dot-pending"><text>3</text></view>
+        <view class="buy-step-line buy-step-line-last"></view>
+        <view class="buy-step-body"><text class="buy-step-title">搜索框粘贴 → 搜索 → 下单</text></view>
+      </view>
+    </view>
+    <view class="buy-actions">
+      <view class="buy-btn-close" bindtap="onCloseBuyModal">
+        <text>关闭（{{buyCountdown}}s）</text>
+      </view>
+      <view class="buy-btn-ok {{buyModalType === 'taobao' ? 'btn-ok-taobao' : 'btn-ok-jd'}}" bindtap="onCloseBuyModal">
+        <text>已了解，去购买</text>
+      </view>
+    </view>
+  </view>
+</view>

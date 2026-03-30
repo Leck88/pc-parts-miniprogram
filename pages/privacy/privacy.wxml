@@ -1,0 +1,40 @@
+<!-- pages/privacy/privacy.wxml -->
+<view class="page">
+  <view class="header">
+    <text class="header-title">隐私保护政策</text>
+    <text class="header-sub">极客配件 · 电脑配件大全</text>
+    <text class="header-date">更新日期：2026年3月29日</text>
+  </view>
+
+  <view class="section">
+    <text class="sec-title">一、我们如何收集和使用信息</text>
+    <text class="sec-body">本小程序（极客配件）是一款电脑配件导购工具，帮助用户发现和购买电脑配件。我们在您使用本小程序过程中，可能收集以下信息：\n\n· 设备信息：用于优化页面显示效果；\n· 本地存储数据：包括您的收藏商品记录、搜索历史，仅存储在您的设备本地，不上传至服务器；\n· 剪贴板使用：仅在您主动点击购买按钮时，将商品关键词写入剪贴板，帮助您在淘宝/京东中搜索。</text>
+  </view>
+
+  <view class="section">
+    <text class="sec-title">二、我们不会收集的信息</text>
+    <text class="sec-body">· 我们不收集您的姓名、手机号、身份证等个人身份信息；\n· 我们不收集您的位置信息；\n· 我们不上传或共享您的本地数据；\n· 我们不会在未经您同意的情况下访问您的相册或麦克风。</text>
+  </view>
+
+  <view class="section">
+    <text class="sec-title">三、关于购买跳转</text>
+    <text class="sec-body">本小程序为导购平台，点击"淘宝购买"或"京东购买"按钮后，商品关键词将被复制到剪贴板。您需要手动打开淘宝/京东App完成购买。实际购买行为发生在第三方平台，适用该平台的隐私政策和用户协议。</text>
+  </view>
+
+  <view class="section">
+    <text class="sec-title">四、本地存储数据管理</text>
+    <text class="sec-body">· 收藏记录和搜索历史存储在您的手机本地；\n· 您可以在收藏页面主动清空收藏记录；\n· 卸载小程序后，本地数据将自动清除。</text>
+  </view>
+
+  <view class="section">
+    <text class="sec-title">五、未成年人保护</text>
+    <text class="sec-body">本小程序适合14岁以上用户使用。如您是未成年人，请在监护人陪同下使用本小程序，并在监护人的指导下完成任何购买行为。</text>
+  </view>
+
+  <view class="section">
+    <text class="sec-title">六、联系我们</text>
+    <text class="sec-body">如您对本隐私政策有任何疑问，欢迎通过小程序内反馈渠道与我们联系。我们将在合理时间内予以回复。</text>
+  </view>
+
+  <view style="height: 80rpx;"></view>
+</view>

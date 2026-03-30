@@ -1,0 +1,142 @@
+<!-- pages/brand/brand.wxml -->
+<view class="page">
+
+  <!-- 顶部标题 -->
+  <view class="page-header">
+    <text class="page-title">🏆 品牌馆</text>
+    <text class="page-sub">精选全球顶级品牌</text>
+  </view>
+
+  <!-- 品类分组 Tab 导航 -->
+  <scroll-view class="tab-scroll" scroll-x scroll-left="{{tabScrollLeft}}">
+    <view class="tab-list">
+      <view
+        class="tab-item {{activeTab === item.id ? 'active' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onTabTap"
+        style="{{activeTab === item.id ? 'border-color:' + item.color + '; color:' + item.color : ''}}"
+      >
+        <text class="tab-icon">{{item.icon}}</text>
+        <text class="tab-name">{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 品牌分组列表 -->
+  <view class="brand-sections">
+    <block wx:for="{{brandGroups}}" wx:key="id" wx:for-item="group">
+
+      <!-- 分组标题 -->
+      <view class="group-header">
+        <view class="group-title-wrap">
+          <text class="group-icon">{{group.icon}}</text>
+          <text class="group-name">{{group.name}}</text>
+        </view>
+        <text class="group-count">{{group.brands.length}}个品牌</text>
+      </view>
+
+      <!-- 品牌卡片行 -->
+      <view class="brand-row">
+        <view
+          class="brand-card {{selectedBrand && selectedBrand.id === bitem.id ? 'active' : ''}}"
+          wx:for="{{group.brands}}"
+          wx:key="id"
+          wx:for-item="bitem"
+          data-id="{{bitem.id}}"
+          bindtap="onBrandTap"
+        >
+          <view class="brand-logo" style="background: {{bitem.color}}22; border: 2rpx solid {{bitem.color}}55">
+            <text class="brand-initial" style="color: {{bitem.color}}">{{bitem.short}}</text>
+          </view>
+          <text class="brand-name">{{bitem.name}}</text>
+          <text class="brand-desc-short">{{bitem.descShort}}</text>
+        </view>
+      </view>
+
+    </block>
+  </view>
+
+  <!-- 品牌详情弹出区 -->
+  <block wx:if="{{selectedBrand}}">
+
+    <!-- 遮罩 -->
+    <view class="detail-mask" bindtap="onCloseDetail"></view>
+
+    <!-- 详情面板 -->
+    <view class="detail-panel">
+
+      <!-- 品牌Banner -->
+      <view class="detail-banner" style="background: linear-gradient(135deg, {{selectedBrand.color}}cc, {{selectedBrand.color}}44)">
+        <view class="detail-logo">
+          <text class="detail-initial">{{selectedBrand.short}}</text>
+        </view>
+        <view class="detail-info">
+          <text class="detail-name">{{selectedBrand.name}}</text>
+          <text class="detail-desc">{{selectedBrand.desc}}</text>
+        </view>
+        <view class="detail-close" bindtap="onCloseDetail">✕</view>
+      </view>
+
+      <!-- 分类过滤 -->
+      <scroll-view class="filter-scroll" scroll-x>
+        <view class="filter-list">
+          <view
+            class="filter-item {{filterCategory === fitem.id ? 'active' : ''}}"
+            wx:for="{{brandCategories}}"
+            wx:key="id"
+            wx:for-item="fitem"
+            data-id="{{fitem.id}}"
+            bindtap="onFilterTap"
+          >{{fitem.name}}</view>
+        </view>
+      </scroll-view>
+
+      <!-- 商品列表 -->
+      <view class="product-list" wx:if="{{brandProducts.length > 0}}">
+        <view
+          class="product-card"
+          wx:for="{{brandProducts}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onProductTap"
+        >
+          <view class="card-top">
+            <text class="card-brand">{{item.brand}}</text>
+            <view class="card-tags">
+              <text class="card-tag" wx:if="{{item.tags[0]}}">{{item.tags[0]}}</text>
+              <text class="card-tag secondary" wx:if="{{item.tags[1]}}">{{item.tags[1]}}</text>
+            </view>
+          </view>
+          <text class="card-name">{{item.name}}</text>
+          <text class="card-sub">{{item.subtitle}}</text>
+          <view class="card-bottom">
+            <view class="card-left-info">
+              <view class="card-price-row">
+                <text class="card-price">¥{{item.price}}</text>
+                <text class="card-old">¥{{item.originalPrice}}</text>
+              </view>
+              <view class="card-meta">
+                <text class="card-rating">⭐ {{item.rating}}</text>
+                <text class="card-sales">已售 {{item.sales}}</text>
+              </view>
+            </view>
+            <view class="card-buy-row">
+              <view class="btn-taobao" catchtap="onBuyTaobao" data-id="{{item.id}}">淘宝</view>
+              <view class="btn-jd" catchtap="onBuyJD" data-id="{{item.id}}">京东</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-wrap" wx:else>
+        <text class="empty-icon">📦</text>
+        <text class="empty-text">该分类暂无商品</text>
+      </view>
+
+    </view>
+  </block>
+
+</view>

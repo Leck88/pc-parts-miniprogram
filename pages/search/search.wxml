@@ -1,0 +1,172 @@
+<!-- pages/search/search.wxml -->
+<view class="page">
+
+  <!-- 搜索框 -->
+  <view class="search-header">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索CPU、显卡、内存、主机..."
+        value="{{searchValue}}"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        focus
+      />
+      <view class="search-clear-btn" wx:if="{{searchValue}}" bindtap="onClearSearch">
+        <text class="search-clear">✕</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未搜索状态 -->
+  <view wx:if="{{!hasSearched}}">
+    
+    <!-- 热门搜索 -->
+    <view class="section-block">
+      <view class="block-title">🔥 热门搜索</view>
+      <view class="keyword-wrap">
+        <view
+          class="keyword-tag"
+          wx:for="{{hotKeywords}}"
+          wx:key="*this"
+          wx:for-item="keyword"
+          bindtap="onKeywordTap"
+          data-keyword="{{keyword}}"
+        >
+          <text>{{keyword}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索历史 -->
+    <view class="section-block" wx:if="{{searchHistory.length > 0}}">
+      <view class="block-title">
+        <text>🕐 搜索历史</text>
+        <text class="clear-btn" bindtap="onClearHistory">清除</text>
+      </view>
+      <view class="history-list">
+        <view
+          class="history-item"
+          wx:for="{{searchHistory}}"
+          wx:key="*this"
+          wx:for-item="keyword"
+          bindtap="onKeywordTap"
+          data-keyword="{{keyword}}"
+        >
+          <text class="history-icon">🕐</text>
+          <text class="history-keyword">{{keyword}}</text>
+          <text class="history-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 搜索结果 -->
+  <view wx:if="{{hasSearched}}">
+
+    <!-- 结果统计 -->
+    <view class="result-count">
+      <text>找到 <text class="count-num">{{results.length}}</text> 件商品</text>
+      <text class="result-kw"> · "{{searchValue}}"</text>
+    </view>
+
+    <!-- 分类筛选 Tab（有多个分类时才显示）-->
+    <scroll-view class="result-tabs" scroll-x wx:if="{{resultTabs.length > 2}}">
+      <view class="result-tab-list">
+        <view
+          class="result-tab {{activeTab === tab.id ? 'result-tab-active' : ''}}"
+          wx:for="{{resultTabs}}"
+          wx:key="id"
+          wx:for-item="tab"
+          bindtap="onResultTabTap"
+          data-id="{{tab.id}}"
+        >
+          <text>{{tab.name}}</text>
+          <text class="tab-count"> {{tab.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 有结果 -->
+    <view wx:if="{{displayResults.length > 0}}">
+      <view
+        class="result-card"
+        wx:for="{{displayResults}}"
+        wx:key="id"
+        bindtap="onProductTap"
+        data-id="{{item.id}}"
+      >
+        <view class="result-img">
+          <text class="result-icon">{{item.catIcon}}</text>
+        </view>
+        <view class="result-info">
+          <view class="result-name-row">
+            <text class="result-name">{{item.name}}</text>
+          </view>
+          <text class="result-sub">{{item.subtitle}}</text>
+          <view class="result-meta">
+            <text class="result-brand">{{item.brand}}</text>
+            <text class="result-rating">⭐{{item.rating}}</text>
+            <text class="result-sales">售{{item.sales}}</text>
+          </view>
+          <view class="result-bottom">
+            <view class="result-price">
+              <text class="rp-symbol">¥</text>
+              <text class="rp-num">{{item.price}}</text>
+              <text class="rp-origin">¥{{item.originalPrice}}</text>
+            </view>
+            <view class="result-buy-row">
+              <view class="platform-dot taobao-dot" catchtap="onBuyTaobao" data-id="{{item.id}}">淘</view>
+              <view class="platform-dot jd-dot" catchtap="onBuyJD" data-id="{{item.id}}">京</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无结果 -->
+    <view class="empty" wx:if="{{displayResults.length === 0 && !isSearching}}">
+      <text class="empty-emoji">😕</text>
+      <text class="empty-msg">没有找到"{{searchValue}}"相关商品</text>
+      <text class="empty-hint">换个关键词试试，或浏览分类发现好货</text>
+      <view class="empty-goto-cat" bindtap="onGotoCategory"><text>浏览分类 →</text></view>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="searching-tip" wx:if="{{isSearching}}">
+      <text>搜索中…</text>
+    </view>
+
+  </view>
+
+</view>
+
+<!-- 购买引导弹窗 -->
+<view class="modal-mask" wx:if="{{showBuyModal}}" bindtap="onCloseBuyModal">
+  <view class="modal-popup" catchtap="noop">
+    <view class="modal-topbar {{buyModalType === 'taobao' ? 'topbar-tb' : 'topbar-jd'}}"></view>
+    <view class="modal-title-row">
+      <view class="modal-badge {{buyModalType === 'taobao' ? 'badge-tb' : 'badge-jd'}}">
+        <text>{{buyModalType === 'taobao' ? '淘宝' : '京东'}}</text>
+      </view>
+      <text class="modal-title-text">3步完成购买</text>
+      <view class="modal-cd"><text>{{buyCountdown}}</text></view>
+    </view>
+    <view class="modal-kw-card">
+      <text class="modal-kw-label">关键词已复制</text>
+      <text class="modal-kw-big">{{buyModalProduct.name}}</text>
+    </view>
+    <view class="modal-steps">
+      <text class="modal-step">✓ 关键词已复制到剪贴板</text>
+      <text class="modal-step">→ 打开{{buyModalType === 'taobao' ? '淘宝' : '京东'}} App</text>
+      <text class="modal-step">→ 搜索框粘贴，下单购买</text>
+    </view>
+    <view class="modal-close" bindtap="onCloseBuyModal">
+      <text>关闭（{{buyCountdown}}s）</text>
+    </view>
+  </view>
+</view>
+
