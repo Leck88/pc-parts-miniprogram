@@ -1,32 +1,32 @@
-<!-- pages/index/index.wxml  高端科技风 -->
+<!-- pages/index/index.wxml  极简浅色主题 v3 -->
 <view class="page">
 
   <!-- ============ 顶部搜索栏 ============ -->
   <view class="top-bar">
     <view class="top-logo">
       <view class="logo-dot"></view>
-      <text class="logo-text">极客配件</text>
+      <text class="logo-text">装机小助手</text>
     </view>
     <view class="top-right-btns">
       <view class="top-fav-btn" bindtap="onFavoriteTap">
-        <text class="top-fav-ico">🤍</text>
+        <text class="top-fav-ico">❤️</text>
         <text class="top-fav-txt">收藏</text>
       </view>
       <view class="search-box" bindtap="onSearchTap">
-        <text class="search-ico">◎</text>
+        <text class="search-ico">🔍</text>
         <text class="search-hint">搜索配件 · 品牌 · 型号</text>
       </view>
     </view>
   </view>
 
-  <!-- ============ 配机向导横幅 ============ -->
+  <!-- ============ 配机向导 Hero 大卡 ============ -->
   <view class="build-banner" bindtap="onBuildTap">
     <view class="build-glow"></view>
     <view class="build-content">
       <view class="build-left">
-        <text class="build-badge">AI 智能配机</text>
+        <text class="build-badge">🎯 AI 智能配机</text>
         <text class="build-title">专属配置单</text>
-        <text class="build-sub">告诉我预算 · 秒出最优方案</text>
+        <text class="build-sub">告诉我预算和用途，帮你选最优方案</text>
       </view>
       <view class="build-right">
         <view class="build-chip">
@@ -37,27 +37,47 @@
     </view>
   </view>
 
+  <!-- ============ 快捷入口 ============ -->
+  <view class="quick-build-row">
+    <view class="quick-build-item laptop-entry" bindtap="onLaptopTap">
+      <text class="qb-icon">🍎</text>
+      <text class="qb-budget">笔记本</text>
+      <text class="qb-label">专区</text>
+    </view>
+    <view class="quick-build-item" bindtap="goQuickBudget" data-budget="3000">
+      <text class="qb-icon">💰</text>
+      <text class="qb-budget">3000</text>
+      <text class="qb-label">入门级</text>
+    </view>
+    <view class="quick-build-item" bindtap="goQuickBudget" data-budget="5000">
+      <text class="qb-icon">🎮</text>
+      <text class="qb-budget">5000</text>
+      <text class="qb-label">游戏级</text>
+    </view>
+    <view class="quick-build-item" bindtap="goQuickBudget" data-budget="15000">
+      <text class="qb-icon">👑</text>
+      <text class="qb-budget">15000</text>
+      <text class="qb-label">旗舰级</text>
+    </view>
+  </view>
+
   <!-- ============ 轮播图 ============ -->
   <swiper
     class="banner-swiper"
     autoplay circular
     indicator-dots
-    indicator-color="rgba(255,255,255,0.3)"
-    indicator-active-color="#4361ee"
+    indicator-color="rgba(0,0,0,0.15)"
+    indicator-active-color="#2563EB"
     interval="4000"
     bindchange="onBannerChange"
   >
     <swiper-item wx:for="{{banners}}" wx:key="id" bindtap="onBannerTap" data-link="{{item.link}}">
       <view class="banner-item" style="background: {{item.color}}">
-        <view class="banner-noise"></view>
+        <view class="banner-deco-icon">{{item.icon}}</view>
         <view class="banner-content">
-          <text class="banner-eyebrow">{{item.subtitle}}</text>
-          <text class="banner-title">{{item.title}}</text>
-          <view class="banner-cta">查看详情</view>
-        </view>
-        <view class="banner-deco">
-          <view class="banner-circle c1"></view>
-          <view class="banner-circle c2"></view>
+          <view class="banner-tag" style="background:{{item.tagBg}};color:{{item.tagText}}">{{item.subtitle}}</view>
+          <text class="banner-title" style="color:{{item.textColor}}">{{item.title}}</text>
+          <view class="banner-cta" style="background:{{item.accentColor}}">查看详情 →</view>
         </view>
       </view>
     </swiper-item>
@@ -80,7 +100,7 @@
         data-id="{{item.id}}"
         bindtap="onCategoryTap"
       >
-        <view class="cat-icon-wrap" style="background: linear-gradient(135deg, {{item.color}}30, {{item.color}}10); border: 1rpx solid {{item.color}}40">
+        <view class="cat-icon-wrap" style="background: linear-gradient(135deg, {{item.color}}18, {{item.color}}08)">
           <text class="cat-icon">{{item.icon}}</text>
         </view>
         <text class="cat-name">{{item.name}}</text>
@@ -106,13 +126,50 @@
           data-id="{{item.id}}"
           bindtap="onBrandTap"
         >
-          <view class="brand-logo" style="background: linear-gradient(135deg, {{item.color}}25, {{item.color}}08); border: 1rpx solid {{item.color}}45">
+          <view class="brand-logo" style="background: linear-gradient(135deg, {{item.color}}18, {{item.color}}08)">
             <text class="brand-text" style="color: {{item.color}}">{{item.short}}</text>
           </view>
           <text class="brand-name">{{item.name}}</text>
         </view>
       </view>
     </scroll-view>
+  </view>
+
+  <!-- ============ 联盟精选（批量收录） ============ -->
+  <view class="section">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent gold"></view>
+        <text class="section-title">联盟精选</text>
+        <text class="section-sub-badge" style="color:#D97706;background:#FFFBEB">批量收录</text>
+        <text class="section-sub-badge" style="color:#065F46;background:#D1FAE5" wx:if="{{tbkHomeProducts.length}}">{{tbkHomeProducts.length}}条</text>
+      </view>
+      <text class="section-more" bindtap="onTbkMoreTap">去精选 ›</text>
+    </view>
+    <scroll-view class="tbk-home-scroll" scroll-x>
+      <view class="tbk-home-list">
+        <view
+          class="tbk-home-card"
+          wx:for="{{tbkHomeProducts}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onTbkCardTap"
+        >
+          <image class="tbk-home-img" src="{{item.pictUrl}}" mode="aspectFill" />
+          <view class="tbk-home-info">
+            <text class="tbk-home-name">{{item.name}}</text>
+            <text class="tbk-home-sub">{{item.subtitle}}</text>
+            <view class="tbk-home-bottom">
+              <text class="tbk-home-price">¥{{item.price}}</text>
+              <view class="tbk-home-buy" catchtap="onTbkBuy" data-id="{{item.id}}">复制口令</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="tbk-home-empty" wx:if="{{!tbkHomeProducts.length}}">
+      <text>暂无联盟精选数据（先跑收录+合并脚本）</text>
+    </view>
   </view>
 
   <!-- ============ 热门推荐 ============ -->
@@ -133,7 +190,6 @@
           data-id="{{item.id}}"
           bindtap="onProductTap"
         >
-          <!-- 排名角标 -->
           <view class="hot-rank {{item.rank <= 3 ? 'hot-rank-top' : ''}}">
             <text>{{item.rank}}</text>
           </view>
@@ -153,34 +209,156 @@
     </scroll-view>
   </view>
 
-  <!-- ============ 今日精选 ============ -->
-  <view class="section">
+  <!-- ============ 🍭 甜品级推荐 ============ -->
+  <view class="section dessert-section">
     <view class="section-hd">
       <view class="section-title-wrap">
-        <view class="section-accent gold"></view>
-        <text class="section-title">今日精选</text>
-        <text class="section-sub-badge">评分最高</text>
+        <view class="section-accent purple"></view>
+        <text class="section-title">甜品级推荐</text>
+        <text class="section-sub-badge" style="color:#7C3AED;background:#EDE9FE">颜值 + 体验</text>
       </view>
     </view>
-    <view class="picks-grid">
+    <scroll-view class="dessert-scroll" scroll-x>
+      <view class="dessert-list">
+        <view
+          class="dessert-card"
+          wx:for="{{dessertProducts}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onProductTap"
+        >
+          <view class="dessert-card-header">
+            <text class="dessert-label">甜品级</text>
+            <text class="dessert-cat">{{item.catIcon}}</text>
+          </view>
+          <view class="dessert-body">
+            <text class="dessert-brand">{{item.brand}}</text>
+            <text class="dessert-name">{{item.name}}</text>
+            <view class="dessert-reasons">
+              <view class="dessert-reason-item" wx:for="{{item.reasons}}" wx:key="*this" wx:for-item="reason">
+                <view class="dessert-reason-dot"></view>
+                <text class="dessert-reason-text">{{reason}}</text>
+              </view>
+            </view>
+            <view class="dessert-price-row">
+              <text class="dessert-price">¥{{item.price}}</text>
+              <view class="dessert-buy-row">
+                <view class="dessert-buy-tb" catchtap="onIndexBuyTaobao" data-id="{{item.id}}">淘宝</view>
+                <view class="dessert-buy-jd" catchtap="onIndexBuyJD" data-id="{{item.id}}">京东</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ============ 💰 性价比之选 ============ -->
+  <view class="section value-section">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent green"></view>
+        <text class="section-title">性价比之选</text>
+        <text class="section-sub-badge" style="color:#16A34A;background:#DCFCE7">同价更强</text>
+      </view>
+      <text class="section-more" bindtap="onCategoryTap" data-id="all">全部 ›</text>
+    </view>
+    <view class="value-list">
       <view
-        class="pick-card"
-        wx:for="{{todayPicks}}"
+        class="value-card"
+        wx:for="{{valueProducts}}"
         wx:key="id"
         data-id="{{item.id}}"
         bindtap="onProductTap"
       >
-        <view class="pick-card-top">
-          <text class="pick-brand">{{item.brand}}</text>
-          <text class="pick-score">⭐{{item.rating}}</text>
+        <view class="value-card-header">
+          <text class="value-label">性价比</text>
+          <view class="value-score-wrap">
+            <text class="value-score-text">{{item.valueScore}}分</text>
+            <view class="value-score-bar-bg">
+              <view class="value-score-bar" style="width: {{item.valueScore}}%"></view>
+            </view>
+          </view>
         </view>
-        <text class="pick-name">{{item.name}}</text>
-        <text class="pick-sub">{{item.subtitle}}</text>
-        <view class="pick-bottom">
-          <text class="pick-price">¥{{item.price}}</text>
-          <view class="pick-buy-row">
-            <view class="pick-buy-tb" catchtap="onIndexBuyTaobao" data-id="{{item.id}}">淘宝</view>
-            <view class="pick-buy-jd" catchtap="onIndexBuyJD" data-id="{{item.id}}">京东</view>
+        <view class="value-body">
+          <view class="value-info">
+            <view class="value-brand-row">
+              <text class="value-brand">{{item.brand}}</text>
+              <text class="value-cat">{{item.catIcon}} {{item.category}}</text>
+            </view>
+            <text class="value-name">{{item.name}}</text>
+            <view class="value-reasons">
+              <view class="value-reason-item" wx:for="{{item.reasons}}" wx:key="*this" wx:for-item="reason">
+                <text class="value-reason-dot">✓</text>
+                <text class="value-reason-text">{{reason}}</text>
+              </view>
+            </view>
+            <view class="value-bottom">
+              <view>
+                <text class="value-price">¥{{item.price}}</text>
+                <text class="value-old">¥{{item.originalPrice}}</text>
+              </view>
+              <view class="value-buy-row">
+                <view class="value-buy-tb" catchtap="onIndexBuyTaobao" data-id="{{item.id}}">淘宝</view>
+                <view class="value-buy-jd" catchtap="onIndexBuyJD" data-id="{{item.id}}">京东</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 🖥️ 装机案例 ============ -->
+  <view class="section case-section">
+    <view class="section-hd">
+      <view class="section-title-wrap">
+        <view class="section-accent orange"></view>
+        <text class="section-title">装机案例</text>
+        <text class="section-sub-badge" style="color:#EA580C;background:#FFF7ED">参考配置</text>
+      </view>
+      <text class="section-more" bindtap="onBuildTap">去配机 ›</text>
+    </view>
+    <view class="case-list">
+      <view
+        class="case-card"
+        wx:for="{{buildCases}}"
+        wx:key="id"
+        bindtap="onBuildCaseTap"
+        data-case="{{item}}"
+      >
+        <view class="case-header">
+          <view class="case-title-row">
+            <text class="case-title">{{item.title}}</text>
+            <view class="case-budget">
+              <text class="case-budget-label">预算</text>
+              <text class="case-budget-num">¥{{item.budget}}</text>
+            </view>
+          </view>
+          <view class="case-tags">
+            <text class="case-tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+          </view>
+        </view>
+        <view class="case-parts">
+          <view class="case-part-item" wx:for="{{item.parts}}" wx:key="cat" wx:for-item="part">
+            <text class="case-part-cat">{{part.cat}}</text>
+            <text class="case-part-name">{{part.name}}</text>
+            <text class="case-part-price">¥{{part.price}}</text>
+          </view>
+        </view>
+        <view class="case-footer">
+          <view class="case-stats">
+            <text class="case-stat">❤️ {{item.likes}}</text>
+            <text class="case-stat">👁️ {{item.views}}</text>
+          </view>
+          <view class="case-action-row">
+            <view class="case-total">
+              <text class="case-total-label">合计</text>
+              <text class="case-total-price">¥{{item.totalPrice}}</text>
+            </view>
+            <view class="case-get-btn" catchtap="onGetCaseConfig" data-case="{{item}}">
+              <text>获取此配置</text>
+            </view>
           </view>
         </view>
       </view>
@@ -227,15 +405,13 @@
 
 <!-- ============ 新用户引导蒙层 ============ -->
 <view class="onboarding-mask" wx:if="{{showOnboarding}}" bindtap="onOnboardingSkip">
-  <!-- 步骤指示器 -->
   <view class="ob-dots" catchtap="noop">
     <view class="ob-dot {{onboardingStep === 0 ? 'ob-dot-active' : ''}}"></view>
     <view class="ob-dot {{onboardingStep === 1 ? 'ob-dot-active' : ''}}"></view>
     <view class="ob-dot {{onboardingStep === 2 ? 'ob-dot-active' : ''}}"></view>
   </view>
 
-  <!-- Step 0：欢迎 -->
-  <view class="ob-card ob-card-center" wx:if="{{onboardingStep === 0}}" catchtap="noop">
+  <view class="ob-card" wx:if="{{onboardingStep === 0}}" catchtap="noop">
     <view class="ob-glow-ring"></view>
     <view class="ob-icon-wrap">
       <text class="ob-icon">⚡</text>
@@ -249,8 +425,7 @@
     <view class="ob-skip" bindtap="onOnboardingSkip"><text>跳过</text></view>
   </view>
 
-  <!-- Step 1：配机向导 -->
-  <view class="ob-card ob-card-top" wx:if="{{onboardingStep === 1}}" catchtap="noop">
+  <view class="ob-card" wx:if="{{onboardingStep === 1}}" catchtap="noop">
     <view class="ob-highlight-bar"></view>
     <view class="ob-step-num"><text>2 / 3</text></view>
     <text class="ob-title">AI 配机向导</text>
@@ -267,8 +442,7 @@
     <view class="ob-skip" bindtap="onOnboardingSkip"><text>跳过</text></view>
   </view>
 
-  <!-- Step 2：收藏对比 -->
-  <view class="ob-card ob-card-bottom" wx:if="{{onboardingStep === 2}}" catchtap="noop">
+  <view class="ob-card" wx:if="{{onboardingStep === 2}}" catchtap="noop">
     <view class="ob-highlight-bar ob-bar-pink"></view>
     <view class="ob-step-num"><text>3 / 3</text></view>
     <text class="ob-title">收藏 · 对比 · 决策</text>
@@ -303,7 +477,47 @@
         <text class="buy-kw-check">✓</text>
         <text class="buy-kw-label">关键词已复制到剪贴板</text>
       </view>
-      <text class="buy-keyword-big">{{buyModalProduct.taobaoKeyword || buyModalProduct.name}}</text>
+      
+      <!-- 复制内容 -->
+      <text class="buy-keyword-big">{{buyModalProduct.taobaoKeyword || buyModalProduct.jdKeyword || buyModalProduct.name}}</text>
+      
+      <!-- 商品详细信息 -->
+      <view class="guide-product-detail" wx:if="{{buyModalProduct}}">
+        <view class="guide-product-header">
+          <view class="guide-product-image" wx:if="{{buyModalProduct.image || buyModalProduct.pictUrl}}">
+            <image 
+              src="{{buyModalProduct.image || buyModalProduct.pictUrl}}" 
+              mode="aspectFit"
+              class="guide-product-img"
+            />
+          </view>
+          <view class="guide-product-info">
+            <text class="guide-product-brand" wx:if="{{buyModalProduct.brand}}">{{buyModalProduct.brand}}</text>
+            <text class="guide-product-name">{{buyModalProduct.name}}</text>
+            <view class="guide-price-info">
+              <text class="guide-product-price">¥{{buyModalProduct.price}}</text>
+              <text class="guide-product-original" wx:if="{{buyModalProduct.originalPrice}}">¥{{buyModalProduct.originalPrice}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 商品标签 -->
+        <view class="guide-product-tags" wx:if="{{buyModalProduct.tags && buyModalProduct.tags.length}}">
+          <text class="guide-tag" wx:for="{{buyModalProduct.tags}}" wx:key="index">{{item}}</text>
+        </view>
+        
+        <!-- 平台提示 -->
+        <view class="guide-platform-tips">
+          <text class="guide-tip-icon">💡</text>
+          <text class="guide-tip-text">
+            {{buyModalType === 'taobao' ? '打开淘宝App，粘贴搜索即可找到商品' : '打开京东App，粘贴搜索即可找到商品'}}
+          </text>
+        </view>
+      </view>
+      
+      <view class="guide-copy-again" bindtap="onCopyAgain">
+        <text>重新复制</text>
+      </view>
     </view>
     <view class="buy-steps-wrap">
       <view class="buy-step-item">

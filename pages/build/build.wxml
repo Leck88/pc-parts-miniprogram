@@ -1,4 +1,4 @@
-<!-- pages/build/build.wxml - 配机向导 -->
+<!-- pages/build/build.wxml - 配机向导 v4（集成性能评估）-->
 <view class="page">
 
   <!-- ===== 开始页 step=0 ===== -->
@@ -36,26 +36,26 @@
     <!-- 热门套餐 -->
     <view class="section">
       <view class="section-hd">
-        <text class="section-title">🔥 热门套餐</text>
+        <text class="section-title">🔥 2026年热门配置</text>
       </view>
       <view class="preset-list">
         <view class="preset-item" bindtap="goBudget">
-          <view class="preset-badge">学生党</view>
-          <text class="preset-name">5000元 性价比游戏本</text>
-          <text class="preset-desc">RTX 4060 · 16G · 512G高速固态</text>
-          <text class="preset-price">约¥5499起</text>
+          <view class="preset-badge">入门</view>
+          <text class="preset-name">6000元 性价比之选</text>
+          <text class="preset-desc">RTX 5060 · 16G · 1TB高速固态 · DLSS 4</text>
+          <text class="preset-price">约¥6499起</text>
         </view>
         <view class="preset-item" bindtap="goBudget">
           <view class="preset-badge hot">热门</view>
-          <text class="preset-name">8000元 全能游戏本</text>
-          <text class="preset-desc">RTX 4070 · 32G · 1TB高速固态</text>
-          <text class="preset-price">约¥8499起</text>
+          <text class="preset-name">10000元 全能游戏本</text>
+          <text class="preset-desc">RTX 5070 · 32G · 1TB高速固态 · DLSS 4</text>
+          <text class="preset-price">约¥10499起</text>
         </view>
         <view class="preset-item" bindtap="goBudget">
-          <view class="preset-badge pro">专业</view>
-          <text class="preset-name">15000元 创作旗舰</text>
-          <text class="preset-desc">i9/R9 · RTX 4090 · 64G · 2TB</text>
-          <text class="preset-price">约¥14999起</text>
+          <view class="preset-badge pro">旗舰</view>
+          <text class="preset-name">20000元 旗舰性能</text>
+          <text class="preset-desc">RTX 5090 · 64G · 2TB · DLSS 4光追</text>
+          <text class="preset-price">约¥19999起</text>
         </view>
       </view>
     </view>
@@ -236,18 +236,25 @@
     <view class="wizard-header">
       <view class="back-btn" bindtap="onDiyBack">‹ 返回</view>
       <text class="wizard-title">{{diyPartIcons[diyStep]}} 选{{diyPartNames[diyStep]}}</text>
-      <text class="wizard-step">{{diyStep+1}}/{{diyParts.length}}</text>
+      <text class="wizard-step">{{diyStepDisplay}}/{{diyParts.length}}</text>
     </view>
 
     <!-- 进度条 -->
     <view class="diy-progress-bar">
-      <view class="diy-progress-fill" style="width:{{(diyStep+1)/diyParts.length*100}}%"></view>
+      <view class="diy-progress-fill" style="width:{{diyProgressPercent}}%"></view>
     </view>
 
-    <!-- 已选总价 -->
-    <view class="diy-summary-row" wx:if="{{diyTotal > 0}}">
-      <text class="diy-summary-label">已选配件预计</text>
-      <text class="diy-summary-price">¥{{diyTotal}}</text>
+    <!-- 已选配件预览 + 性能评分预览 -->
+    <view class="diy-selected-preview" wx:if="{{diySelectedCount > 0}}">
+      <view class="dsp-row">
+        <text class="dsp-label">已选 {{diySelectedCount}}/{{diyParts.length}}</text>
+        <text class="dsp-total">¥{{diyTotal}}</text>
+      </view>
+      <view class="dsp-tags">
+        <view class="dsp-part-tag" wx:for="{{diyParts}}" wx:key="*this" wx:for-item="part" wx:if="{{diySelections[part]}}">
+          {{diyPartIcons[index]}} {{diySelections[part].name}}
+        </view>
+      </view>
     </view>
 
     <!-- CPU平台切换 -->
@@ -286,6 +293,26 @@
       <view class="diy-search-clear" wx:if="{{diySearch}}" bindtap="onDiySearchClear">✕</view>
     </view>
 
+    <!-- 性能排行参考面板入口 -->
+    <view class="perf-ref-btn" bindtap="onToggleBenchmarkPanel">
+      <text class="perf-ref-icon">📊</text>
+      <text class="perf-ref-text">性能排行参考</text>
+      <text class="perf-ref-arrow">{{showBenchmarkPanel ? '▼' : '▶'}}</text>
+    </view>
+
+    <!-- 性能排行参考面板 -->
+    <view class="perf-ref-panel" wx:if="{{showBenchmarkPanel && currentBenchmarks.length > 0}}">
+      <view class="perf-ref-title">🏆 {{diyParts[diyStep] === 'cpu' ? 'CPU' : (diyParts[diyStep] === 'gpu' ? '显卡' : '同类')}}性能天梯 TOP5</view>
+      <view class="perf-ref-list">
+        <view class="perf-ref-item" wx:for="{{currentBenchmarks}}" wx:key="id">
+          <text class="perf-ref-rank">{{item.rank <= 3 ? (item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉') : 'No.' + item.rank}}</text>
+          <text class="perf-ref-name">{{item.name}}</text>
+          <text class="perf-ref-score">{{item.scoreText}}</text>
+        </view>
+      </view>
+      <text class="perf-ref-tip">* 参考鲁大师/3DMark跑分数据</text>
+    </view>
+
     <!-- 零件列表 -->
     <view class="diy-options" wx:if="{{diyOptions.length > 0}}">
       <view
@@ -295,6 +322,13 @@
         data-id="{{item.id}}"
         bindtap="onDiySelect"
       >
+        <!-- 标签：热门/超值/性价比 -->
+        <view class="diy-opt-top-tags" wx:if="{{item.isHot || item.valueLabel}}">
+          <text class="hot-tag" wx:if="{{item.isHot}}">🔥 热门</text>
+          <text class="value-tag" wx:if="{{item.valueLabel === '超值'}}">💰 超值</text>
+          <text class="value-tag-blue" wx:if="{{item.valueLabel === '热门'}}">⭐ 人气</text>
+        </view>
+
         <!-- 平台徽标 -->
         <view class="diy-opt-brand-badge" wx:if="{{item.brand === 'Intel'}}">
           <text class="badge-intel">INTEL</text>
@@ -309,6 +343,21 @@
         <view class="diy-opt-info">
           <text class="diy-opt-name">{{item.name}}</text>
           <text class="diy-opt-sub">{{item.subtitle}}</text>
+          <!-- 评分和口碑 -->
+          <view class="diy-opt-meta">
+            <view class="diy-meta-left">
+              <text class="star-icon">⭐</text>
+              <text class="rating-score">{{item.rating}}</text>
+              <text class="review-count">/{{item.reviewCountText}}条</text>
+            </view>
+            <view class="diy-meta-right">
+              <text class="recommend-badge">{{item.recommendLevel}}</text>
+            </view>
+          </view>
+          <!-- 优点标签 -->
+          <view class="diy-opt-pros" wx:if="{{item.pros.length > 0}}">
+            <text class="pro-tag" wx:for="{{item.pros}}" wx:key="*this">{{item}}</text>
+          </view>
           <view class="diy-opt-tags">
             <text wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag" class="diy-opt-tag">{{tag}}</text>
           </view>
@@ -345,7 +394,7 @@
       <view
         class="diy-next-btn {{diySelections[diyParts[diyStep]] ? 'active' : ''}}"
         bindtap="onDiyNext"
-      >{{diyStep < diyParts.length - 1 ? '下一步' : '查看配置单'}} →</view>
+      >{{diyStep < diyParts.length - 1 ? '下一步' : '查看配置单 + 性能评估'}} →</view>
     </view>
   </block>
 
@@ -357,6 +406,58 @@
       <view class="share-btn" bindtap="onShareAppMessage">分享</view>
     </view>
 
+    <!-- ===== 性能评估卡片 ===== -->
+    <view class="perf-eval-card" wx:if="{{performanceEval}}" bindtap="onShowPerfDetail">
+      <view class="perf-eval-header">
+        <text class="perf-eval-title">📊 性能评估</text>
+        <text class="perf-eval-more">查看详情 ›</text>
+      </view>
+      <view class="perf-eval-grade">
+        <view class="perf-grade-circle grade-{{performanceEval.grade}}">
+          <text class="perf-grade-letter">{{performanceEval.grade}}</text>
+        </view>
+        <view class="perf-grade-info">
+          <text class="perf-grade-text">{{performanceEval.gradeText}}</text>
+          <text class="perf-grade-score">综合跑分: {{totalScoreText}}</text>
+        </view>
+      </view>
+      <view class="perf-eval-bars">
+        <view class="perf-bar-item">
+          <text class="perf-bar-label">CPU</text>
+          <view class="perf-bar-bg">
+            <view class="perf-bar-fill cpu-fill" style="width: {{cpuBarWidth}}%"></view>
+          </view>
+          <text class="perf-bar-value">{{cpuScoreText}}</text>
+        </view>
+        <view class="perf-bar-item">
+          <text class="perf-bar-label">GPU</text>
+          <view class="perf-bar-bg">
+            <view class="perf-bar-fill gpu-fill" style="width: {{gpuBarWidth}}%"></view>
+          </view>
+          <text class="perf-bar-value">{{gpuScoreText}}</text>
+        </view>
+      </view>
+      <!-- 兼容性检查结果 -->
+      <view class="compat-checks" wx:if="{{performanceEval.compatChecks.length > 0}}">
+        <view class="compat-check-item {{check.type === 'ok' ? 'compat-ok' : check.type === 'warn' ? 'compat-warn' : 'compat-info'}}"
+              wx:for="{{performanceEval.compatChecks}}" wx:key="*this">
+          <text class="compat-icon">{{check.type === 'ok' ? '✅' : check.type === 'warn' ? '⚠️' : 'ℹ️'}}</text>
+          <text class="compat-text">{{check.text}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 游戏帧数预估（如果有GPU） -->
+    <view class="game-fps-card" wx:if="{{gameFpsArray.length > 0}}">
+      <text class="gfps-title">🎮 游戏帧数预估（1080P高画质）</text>
+      <view class="gfps-grid">
+        <view class="gfps-item" wx:for="{{gameFpsArray}}" wx:key="game">
+          <text class="gfps-game">{{item.game}}</text>
+          <text class="gfps-fps {{item.fps >= 60 ? 'fps-good' : item.fps >= 30 ? 'fps-ok' : 'fps-low'}}">{{item.fps}} FPS</text>
+        </view>
+      </view>
+    </view>
+
     <view class="total-bar">
       <text class="total-label">配件总价（参考）</text>
       <text class="total-price">¥{{diyTotal}}</text>
@@ -364,7 +465,7 @@
 
     <!-- 配置完整度提示 -->
     <view class="completeness-bar" wx:if="{{diySelectedCount > 0}}">
-      <view class="completeness-fill" style="width: {{diySelectedCount * 100 / diyParts.length}}%"></view>
+      <view class="completeness-fill" style="width: {{completenessPercent}}%"></view>
       <text class="completeness-text">已选 {{diySelectedCount}}/{{diyParts.length}} 个配件</text>
     </view>
 
@@ -402,6 +503,34 @@
 
     <text class="buy-tip" style="margin-top:24rpx">点击"购买"复制淘宝联盟链接，打开淘宝App粘贴搜索即可下单 💰</text>
 
+    <!-- ===== 配置综合评价 ===== -->
+    <view class="build-review-card">
+      <view class="brc-header">
+        <text class="brc-title">🎯 综合评价</text>
+      </view>
+      <!-- 亮点总结 -->
+      <view class="brc-highlights" wx:if="{{performanceEval}}">
+        <text class="brc-highlight-item" wx:for="{{buildHighlights}}" wx:key="*this">{{item}}</text>
+      </view>
+      <!-- 适用场景 -->
+      <view class="brc-scenario" wx:if="{{performanceEval}}">
+        <view class="scenario-label">💡 适合用途：</view>
+        <view class="scenario-tags">
+          <text class="scenario-tag" wx:for="{{buildScenarios}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+      <!-- 用户口碑 -->
+      <view class="brc-reviews" wx:if="{{performanceEval}}">
+        <view class="reviews-header">
+          <text class="reviews-title">⭐ 用户口碑</text>
+          <text class="reviews-score">{{performanceEval.grade}}级 {{performanceEval.gradeText}}</text>
+        </view>
+        <view class="reviews-summary">
+          <text class="review-text">{{reviewSummary}}</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 底部操作区 -->
     <view class="diy-result-actions">
       <view class="diy-action-restart" bindtap="goDiy">
@@ -410,9 +539,102 @@
       <view class="diy-action-copy-all" bindtap="onCopyAllDiy">
         <text>📋 复制全部清单</text>
       </view>
+      <view class="diy-action-benchmark" bindtap="onGoBenchmark">
+        <text>📊 更多性能对比</text>
+      </view>
+    </view>
+
+    <!-- 推荐购买区域 -->
+    <view class="recommend-section" wx:if="{{recommendProducts.length > 0}}">
+      <view class="recommend-header">
+        <text class="recommend-title">🛒 精选推荐</text>
+        <text class="recommend-sub">帮你挑好了，点击直接复制购买</text>
+      </view>
+      <view class="recommend-list">
+        <view 
+          class="recommend-item"
+          wx:for="{{recommendProducts}}"
+          wx:key="id"
+          bindtap="onCopyRecommendTaopwd"
+          data-index="{{index}}"
+        >
+          <image class="recommend-img" src="{{item.pictUrl}}" mode="aspectFill" />
+          <view class="recommend-info">
+            <text class="recommend-name">{{item.name}}</text>
+            <view class="recommend-price-row">
+              <text class="recommend-price">¥{{item.price}}</text>
+              <text class="recommend-rebate">返{{item.commissionRateFmt}}%</text>
+            </view>
+          </view>
+          <view class="recommend-copy-btn">复制购买</view>
+        </view>
+      </view>
     </view>
 
   </block>
+
+  <!-- ===== 性能详情弹窗 ===== -->
+  <view class="modal-mask" wx:if="{{showPerfDetail}}" bindtap="onClosePerfDetail">
+    <view class="modal-box perf-detail-box" catchtap="noop">
+      <text class="modal-close-x" bindtap="onClosePerfDetail">✕</text>
+      <text class="modal-title">📊 配置性能详情</text>
+
+      <view class="perf-detail-section" wx:if="{{performanceEval}}">
+        <!-- 性能评级 -->
+        <view class="pds-grade">
+          <view class="pds-grade-circle grade-{{performanceEval.grade}}">
+            <text class="pds-grade-letter">{{performanceEval.grade}}</text>
+          </view>
+          <text class="pds-grade-text">{{performanceEval.gradeText}}</text>
+          <text class="pds-total-score">综合跑分约 {{totalScoreText}}</text>
+        </view>
+
+        <!-- 处理器详情 -->
+        <view class="pds-detail-row" wx:if="{{performanceEval.cpuScore > 0}}">
+          <text class="pds-detail-icon">⚙️</text>
+          <view class="pds-detail-info">
+            <text class="pds-detail-label">处理器性能</text>
+            <text class="pds-detail-value">约 {{cpuScoreText}} 分</text>
+          </view>
+          <text class="pds-detail-rank">{{performanceEval.cpuSocket || 'CPU'}}</text>
+        </view>
+
+        <!-- 显卡详情 -->
+        <view class="pds-detail-row" wx:if="{{performanceEval.gpuScore > 0}}">
+          <text class="pds-detail-icon">🎮</text>
+          <view class="pds-detail-info">
+            <text class="pds-detail-label">显卡性能</text>
+            <text class="pds-detail-value">约 {{gpuScoreText}} 分</text>
+          </view>
+          <text class="pds-detail-rank">{{performanceEval.gpuTdp}}W TDP</text>
+        </view>
+
+        <!-- 电源评估 -->
+        <view class="pds-detail-row">
+          <text class="pds-detail-icon">⚡</text>
+          <view class="pds-detail-info">
+            <text class="pds-detail-label">建议电源</text>
+            <text class="pds-detail-value pds-psu {{performanceEval.psuStatus === 'warn' ? 'warn-text' : ''}}">{{performanceEval.psuNeeded}}W 以上</text>
+          </view>
+          <text class="pds-detail-rank {{performanceEval.psuStatus === 'warn' ? 'warn-text' : ''}}">{{performanceEval.psuStatus === 'warn' ? '⚠️ 功率可能不足' : '✅ 足够'}}</text>
+        </view>
+      </view>
+
+      <!-- 游戏帧数 -->
+      <view class="perf-detail-section" wx:if="{{gameFpsArray.length > 0}}">
+        <text class="pds-section-title">🎮 游戏帧数预估</text>
+        <text class="pds-section-sub">测试条件：1080P 高画质</text>
+        <view class="pds-fps-grid">
+          <view class="pds-fps-item" wx:for="{{gameFpsArray}}" wx:key="game">
+            <text class="pds-fps-game">{{item.game}}</text>
+            <text class="pds-fps-value {{item.fps >= 60 ? 'fps-excellent' : item.fps >= 30 ? 'fps-ok' : 'fps-low'}}">{{item.fps}} FPS</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="modal-close-btn" bindtap="onClosePerfDetail">我知道了</view>
+    </view>
+  </view>
 
   <!-- ===== 复制链接弹窗 ===== -->
   <view class="modal-mask" wx:if="{{showCopyModal}}" bindtap="onCloseCopyModal">

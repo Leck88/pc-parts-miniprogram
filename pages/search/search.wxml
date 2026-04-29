@@ -7,7 +7,7 @@
       <text class="search-icon">🔍</text>
       <input
         class="search-input"
-        placeholder="搜索CPU、显卡、内存、主机..."
+        placeholder="{{tbkMode ? '搜索淘宝商品...' : '搜索CPU、显卡、内存、主机...'}}"
         value="{{searchValue}}"
         confirm-type="search"
         bindinput="onSearchInput"
@@ -18,13 +18,36 @@
         <text class="search-clear">✕</text>
       </view>
     </view>
+    <!-- 搜索模式切换 -->
+    <view class="mode-toggle" bindtap="onToggleTbkMode">
+      <text class="mode-icon">{{tbkMode ? '🔗' : '📦'}}</text>
+      <text class="mode-text">{{tbkMode ? '联盟' : '本地'}}</text>
+    </view>
   </view>
 
   <!-- 未搜索状态 -->
   <view wx:if="{{!hasSearched}}">
-    
+
+    <!-- 搜索建议（有输入时显示） -->
+    <view class="suggestions-wrap" wx:if="{{searchValue && suggestions.length > 0}}">
+      <view class="suggestions-title">搜索建议</view>
+      <view class="suggestions-list">
+        <view
+          class="suggestion-item"
+          wx:for="{{suggestions}}"
+          wx:key="*this"
+          bindtap="onSuggestionTap"
+          data-keyword="{{item.keyword}}"
+        >
+          <text class="suggestion-icon">{{item.icon}}</text>
+          <text class="suggestion-text">{{item.keyword}}</text>
+          <text class="suggestion-cat">{{item.category}}</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 热门搜索 -->
-    <view class="section-block">
+    <view class="section-block" wx:if="{{!searchValue || searchValue.length < 2}}">
       <view class="block-title">🔥 热门搜索</view>
       <view class="keyword-wrap">
         <view
@@ -41,7 +64,7 @@
     </view>
 
     <!-- 搜索历史 -->
-    <view class="section-block" wx:if="{{searchHistory.length > 0}}">
+    <view class="section-block" wx:if="{{searchHistory.length > 0 && !searchValue}}">
       <view class="block-title">
         <text>🕐 搜索历史</text>
         <text class="clear-btn" bindtap="onClearHistory">清除</text>
@@ -62,10 +85,95 @@
       </view>
     </view>
 
+    <!-- 联盟模式提示 -->
+    <view class="tbk-tip" wx:if="{{tbkMode}}">
+      <text class="tbk-tip-icon">💡</text>
+      <text class="tbk-tip-text">联盟搜索优先使用云端，失败或无结果时自动尝试本机服务；结果可点复制淘口令</text>
+    </view>
+
   </view>
 
-  <!-- 搜索结果 -->
-  <view wx:if="{{hasSearched}}">
+  <!-- 淘宝联盟搜索结果 -->
+  <view wx:if="{{hasSearched && showTbkResults}}">
+
+    <!-- 加载中 -->
+    <view class="searching-tip" wx:if="{{isTbkSearching}}">
+      <text class="loading-spinner">🔄</text>
+      <text>搜索中...</text>
+    </view>
+
+    <!-- 错误提示 -->
+    <view class="tb-error" wx:if="{{tbkError && !isTbkSearching}}">
+      <text class="tb-error-icon">❌</text>
+      <text class="tb-error-text">{{tbkError}}</text>
+      <view class="tb-error-hint">
+        <text>请检查云函数 tbkSearch 是否已部署；本机调试可运行 </text>
+        <text class="tb-error-code">python scripts/tbk_server.py</text>
+      </view>
+    </view>
+
+    <!-- 结果统计 -->
+    <view class="result-count" wx:if="{{tbkResults.length > 0 && !isTbkSearching}}">
+      <text>找到 <text class="count-num">{{tbkResults.length}}</text> 件商品</text>
+      <text class="result-kw"> · "{{searchValue}}"</text>
+      <text class="result-source" wx:if="{{tbkSearchSource}}">{{tbkSearchSource}}</text>
+      <text class="result-tip">（带返利链接）</text>
+    </view>
+
+    <!-- 淘宝联盟商品列表 -->
+    <view class="tb-list" wx:if="{{tbkResults.length > 0}}">
+      <view
+        class="tb-card"
+        wx:for="{{tbkResults}}"
+        wx:key="id"
+        bindtap="onTbkItemTap"
+        data-index="{{index}}"
+      >
+        <view class="tb-img">
+          <image 
+            src="{{item.pictUrl}}" 
+            mode="aspectFill" 
+            class="tb-image"
+            binderror="onImageError"
+            data-index="{{index}}"
+          />
+          <view class="tb-badge" wx:if="{{item.couponAmount > 0}}">
+            <text>券{{item.couponAmount}}元</text>
+          </view>
+        </view>
+        <view class="tb-info">
+          <view class="tb-title">{{item.name}}</view>
+          <view class="tb-shop">{{item.shopTitle}}</view>
+          <view class="tb-meta">
+            <view class="tb-price">
+              <text class="tb-price-symbol">¥</text>
+              <text class="tb-price-num">{{item.price}}</text>
+              <text class="tb-price-original" wx:if="{{item.originalPrice && item.originalPrice !== item.price}}">¥{{item.originalPrice}}</text>
+            </view>
+            <view class="tb-commission">
+              <text class="comm-tag">返{{item.commissionRate}}%</text>
+            </view>
+          </view>
+          <view class="tb-action">
+            <view class="tb-copy-btn">
+              <text>✨ 复制淘口令购买</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无结果 -->
+    <view class="empty" wx:if="{{tbkResults.length === 0 && !isTbkSearching && !tbkError}}">
+      <text class="empty-emoji">😕</text>
+      <text class="empty-msg">没有找到"{{searchValue}}"相关商品</text>
+      <text class="empty-hint">换个关键词试试</text>
+    </view>
+
+  </view>
+
+  <!-- 本地搜索结果 -->
+  <view wx:if="{{hasSearched && !showTbkResults}}">
 
     <!-- 结果统计 -->
     <view class="result-count">

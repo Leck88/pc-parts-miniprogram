@@ -1,7 +1,7 @@
 {
   "appid": "wx9483b7d53ee19f01",
-  "projectname": "电脑配件大全",
-  "description": "电脑配件导购小程序，聚合淘宝/京东优惠价格",
+  "projectname": "装机小助手",
+  "description": "个人整理的电脑配件配置清单，帮你快速了解各配件信息",
   "setting": {
     "urlCheck": true,
     "es6": true,

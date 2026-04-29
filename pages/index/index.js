@@ -1,34 +1,44 @@
-// pages/index/index.js
-const { products, categories, brands, banners } = require('../../data/products')
+// pages/index/index.js - 重构版
+// 使用数据服务层和工具函数库
+
+const dataService = require('../../services/dataService')
+const helpers = require('../../utils/helpers')
+const { PAGE_CONFIG, STORAGE_KEYS } = require('../../config/constants')
 
 Page({
   data: {
+    // 数据列表
     banners: [],
     categories: [],
     hotProducts: [],
     newProducts: [],
     topBrands: [],
-    todayPicks: [],
-    bannerCurrent: 0,
-    searchValue: '',
+    dessertProducts: [],
+    valueProducts: [],
+    tbkHomeProducts: [],
+    buildCases: [],
+    
     // 新用户引导
     showOnboarding: false,
-    onboardingStep: 0,    // 0/1/2 三步
+    onboardingStep: 0,
+    
     // 购买弹窗
     showBuyModal: false,
-    buyModalProduct: null,
+    buyModalProduct: {},
     buyModalType: '',
-    buyCountdown: 8
+    buyCountdown: PAGE_CONFIG.buyModal.countdownSeconds
   },
 
-  _buyTimer: null,
+  // 倒计时控制器
+  _buyCountdownController: null,
 
   onLoad() {
-    this.loadData()
+    this._loadData()
     this._checkOnboarding()
   },
 
   onShow() {
+    // 设置TabBar选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 })
     }
@@ -38,94 +48,234 @@ Page({
     this._clearBuyCountdown()
   },
 
-  loadData() {
-    var hotProducts = products.slice().sort(function(a, b) { return b.sales - a.sales }).slice(0, 6)
-    // 注入排名字段
-    for (var r = 0; r < hotProducts.length; r++) {
-      hotProducts[r] = Object.assign({}, hotProducts[r], { rank: r + 1 })
-    }
-    var newProducts = products.slice(-4).reverse()
-    var sorted = products.slice().sort(function(a, b) { return b.rating - a.rating || b.sales - a.sales })
-    var todayPicks = []
-    for (var i = 0; i < sorted.length && todayPicks.length < 4; i++) {
-      if (i % 2 === 1) todayPicks.push(sorted[i])
-    }
-    var topBrands = brands.slice(0, 8).map(function(b) {
-      return Object.assign({}, b, { short: b.name.length > 3 ? b.name.slice(0, 3) : b.name })
-    })
+  // ========== 数据加载 ==========
+  
+  _loadData() {
+    const config = PAGE_CONFIG.index
+    
     this.setData({
-      banners: banners,
-      categories: categories.slice(0, 10),
-      hotProducts: hotProducts,
-      newProducts: newProducts,
-      todayPicks: todayPicks,
-      topBrands: topBrands
+      banners: dataService.getAllBanners(),
+      categories: dataService.getAllCategories().slice(0, 10),
+      hotProducts: dataService.getHotProducts(config.hotProductsLimit),
+      newProducts: dataService.getNewProducts(config.newProductsLimit),
+      topBrands: dataService.getTopBrands(config.topBrandsLimit),
+      dessertProducts: dataService.getDessertItems(),
+      valueProducts: dataService.getValueItems(),
+      buildCases: dataService.getBuildCases(),
+      tbkHomeProducts: dataService.getTbkHomeProducts(config.tbkProductsLimit)
     })
   },
+
+  // ========== 事件处理 ==========
 
   onBannerChange(e) {
     this.setData({ bannerCurrent: e.detail.current })
   },
 
   onBannerTap(e) {
-    var link = e.currentTarget.dataset.link
+    const link = e.currentTarget.dataset.link
     if (!link) return
-    if (link.indexOf('/pages/build') !== -1) {
-      wx.switchTab({ url: '/pages/build/build' })
-    } else if (link.indexOf('/pages/brand') !== -1) {
-      wx.navigateTo({ url: '/pages/brand/brand' })
-    } else if (link.indexOf('/pages/category') !== -1) {
-      var id = link.split('id=')[1] || 'all'
-      getApp().globalData.selectedCategory = id
-      wx.switchTab({ url: '/pages/category/category' })
+    
+    if (link.includes('/pages/build')) {
+      helpers.switchToBuild()
+    } else if (link.includes('/pages/brand')) {
+      helpers.navigateToBrand()
+    } else if (link.includes('/pages/category')) {
+      const id = link.split('id=')[1] || 'all'
+      helpers.navigateToCategory(id)
     } else {
       wx.navigateTo({ url: link })
     }
   },
 
   onCategoryTap(e) {
-    var id = e.currentTarget.dataset.id
-    getApp().globalData.selectedCategory = id
-    wx.switchTab({ url: '/pages/category/category' })
+    const id = e.currentTarget.dataset.id
+    helpers.navigateToCategory(id)
   },
 
   onProductTap(e) {
-    var id = e.currentTarget.dataset.id
-    wx.navigateTo({ url: '/pages/detail/detail?id=' + id })
+    const id = e.currentTarget.dataset.id
+    helpers.navigateToProduct(id)
   },
 
   onBrandTap(e) {
-    var id = e.currentTarget.dataset.id
-    wx.navigateTo({ url: '/pages/brand/brand?id=' + id })
+    const id = e.currentTarget.dataset.id
+    helpers.navigateToBrand(id)
   },
 
   onBrandMoreTap() {
-    wx.navigateTo({ url: '/pages/brand/brand' })
+    helpers.navigateToBrand()
   },
 
   onBuildTap() {
-    wx.switchTab({ url: '/pages/build/build' })
+    helpers.switchToBuild()
+  },
+
+  onLaptopTap() {
+    wx.navigateTo({ url: '/pages/laptop/laptop' })
   },
 
   onSearchTap() {
-    wx.switchTab({ url: '/pages/search/search' })
+    helpers.navigateToSearch()
   },
 
   onFavoriteTap() {
-    wx.navigateTo({ url: '/pages/favorite/favorite' })
+    helpers.navigateToFavorite()
   },
 
-  // ===== 新用户引导 =====
+  onTbkMoreTap() {
+    wx.switchTab({ url: '/pages/tbk/tbk' })
+  },
+
+  onTbkCardTap(e) {
+    const id = e.currentTarget.dataset.id
+    wx.navigateTo({ url: `/pages/tbk_detail/tbk_detail?id=${id}` })
+  },
+
+  async onTbkBuy(e) {
+    const id = e.currentTarget.dataset.id
+    const product = dataService.getTbkProductById(id)
+    if (!product) return
+    
+    await helpers.copyToClipboard(
+      product.taopwd || product.name,
+      '已复制淘口令'
+    )
+  },
+
+  // ========== 快捷预算配机 ==========
+
+  goQuickBudget(e) {
+    const budget = e.currentTarget.dataset.budget
+    const budgetMap = { '3000': 0, '5000': 1, '8000': 2, '15000': 3 }
+    
+    helpers.switchToBuild()
+    
+    // 延迟设置预算
+    setTimeout(() => {
+      const pages = getCurrentPages()
+      const buildPage = pages[pages.length - 1]
+      
+      if (buildPage && buildPage.goBudget && budgetMap[budget] !== undefined) {
+        buildPage.goBudget()
+        setTimeout(() => {
+          buildPage.onBudgetSelect({ 
+            currentTarget: { dataset: { idx: budgetMap[budget] } } 
+          })
+          buildPage.onBudgetNext()
+        }, 100)
+      }
+    }, 100)
+  },
+
+  onBuildCaseTap() {
+    helpers.switchToBuild()
+  },
+
+  onGetCaseConfig(e) {
+    const caseData = e.currentTarget.dataset.case
+    getApp().globalData.selectedBuildCase = caseData
+    helpers.switchToBuild()
+  },
+
+  // ========== 购买弹窗 ==========
+
+  onIndexBuyTaobao(e) {
+    this._handleBuy(e.currentTarget.dataset.id, 'taobao')
+  },
+
+  onIndexBuyJD(e) {
+    this._handleBuy(e.currentTarget.dataset.id, 'jd')
+  },
+
+  async _handleBuy(productId, type) {
+    // 查找商品
+    let product = dataService.getProductById(productId)
+    if (!product) {
+      product = dataService.findStaticProductById(productId)
+    }
+    if (!product) return
+
+    // 获取购买关键词
+    const keyword = type === 'taobao' 
+      ? (product.taobaoKeyword || product.name)
+      : (product.jdKeyword || product.name)
+
+    // 复制到剪贴板
+    const copied = await helpers.copyToClipboard(keyword)
+    if (!copied) return
+
+    // 显示购买弹窗
+    this.setData({
+      showBuyModal: true,
+      buyModalProduct: product,
+      buyModalType: type,
+      buyCountdown: PAGE_CONFIG.buyModal.countdownSeconds
+    })
+
+    // 启动倒计时
+    this._startBuyCountdown()
+  },
+
+  _startBuyCountdown() {
+    this._clearBuyCountdown()
+    
+    this._buyCountdownController = helpers.createCountdown({
+      seconds: PAGE_CONFIG.buyModal.countdownSeconds,
+      onTick: (remaining) => {
+        this.setData({ buyCountdown: remaining })
+      },
+      onComplete: () => {
+        this.setData({ 
+          showBuyModal: false, 
+          buyCountdown: PAGE_CONFIG.buyModal.countdownSeconds 
+        })
+      }
+    })
+    
+    this._buyCountdownController.start()
+  },
+
+  _clearBuyCountdown() {
+    if (this._buyCountdownController) {
+      this._buyCountdownController.stop()
+      this._buyCountdownController = null
+    }
+  },
+
+  onCloseBuyModal() {
+    this._clearBuyCountdown()
+    this.setData({ 
+      showBuyModal: false, 
+      buyCountdown: PAGE_CONFIG.buyModal.countdownSeconds 
+    })
+  },
+
+  async onCopyAgain() {
+    const { buyModalProduct, buyModalType } = this.data
+    if (!buyModalProduct) return
+    
+    const keyword = buyModalType === 'taobao' 
+      ? (buyModalProduct.taobaoKeyword || buyModalProduct.name)
+      : (buyModalProduct.jdKeyword || buyModalProduct.name)
+    
+    await helpers.copyToClipboard(keyword, '已重新复制')
+  },
+
+  noop() {},
+
+  // ========== 新用户引导 ==========
+
   _checkOnboarding() {
-    var launched = wx.getStorageSync('has_launched')
-    if (!launched) {
+    const hasLaunched = helpers.getStorage(STORAGE_KEYS.HAS_LAUNCHED)
+    if (!hasLaunched) {
       this.setData({ showOnboarding: true, onboardingStep: 0 })
     }
   },
 
   onOnboardingNext() {
-    var step = this.data.onboardingStep
-    if (step < 2) {
+    const step = this.data.onboardingStep
+    if (step < PAGE_CONFIG.onboarding.totalSteps - 1) {
       this.setData({ onboardingStep: step + 1 })
     } else {
       this._finishOnboarding()
@@ -137,74 +287,14 @@ Page({
   },
 
   _finishOnboarding() {
-    wx.setStorageSync('has_launched', 1)
+    helpers.setStorage(STORAGE_KEYS.HAS_LAUNCHED, true)
     this.setData({ showOnboarding: false })
   },
 
-  // ===== 首页购买入口 =====
-  onIndexBuyTaobao(e) {
-    var id = e.currentTarget.dataset.id
-    var product = products.find(function(p) { return p.id === id })
-    if (!product) return
-    this._doBuy(product, 'taobao')
-  },
-
-  onIndexBuyJD(e) {
-    var id = e.currentTarget.dataset.id
-    var product = products.find(function(p) { return p.id === id })
-    if (!product) return
-    this._doBuy(product, 'jd')
-  },
-
-  _doBuy(product, type) {
-    var keyword = type === 'taobao'
-      ? (product.taobaoKeyword || product.name)
-      : (product.jdKeyword || product.name)
-    var self = this
-    wx.setClipboardData({
-      data: keyword,
-      success: function() {
-        self.setData({
-          showBuyModal: true,
-          buyModalProduct: product,
-          buyModalType: type,
-          buyCountdown: 8
-        })
-        self._startBuyCountdown()
-      }
-    })
-  },
-
-  _startBuyCountdown() {
-    this._clearBuyCountdown()
-    var self = this
-    self._buyTimer = setInterval(function() {
-      var n = self.data.buyCountdown - 1
-      if (n <= 0) {
-        self._clearBuyCountdown()
-        self.setData({ showBuyModal: false, buyCountdown: 8 })
-      } else {
-        self.setData({ buyCountdown: n })
-      }
-    }, 1000)
-  },
-
-  _clearBuyCountdown() {
-    if (this._buyTimer) {
-      clearInterval(this._buyTimer)
-      this._buyTimer = null
-    }
-  },
-
-  onCloseBuyModal() {
-    this._clearBuyCountdown()
-    this.setData({ showBuyModal: false, buyCountdown: 8 })
-  },
-
-  noop() {},
+  // ========== 下拉刷新 ==========
 
   onPullDownRefresh() {
-    this.loadData()
+    this._loadData()
     wx.stopPullDownRefresh()
   }
 })

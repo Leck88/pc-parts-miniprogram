@@ -1,0 +1,68 @@
+<!-- pages/tbk_detail/tbk_detail.wxml - 配件详情页 -->
+<view class="page">
+
+  <!-- 商品图片 -->
+  <view class="image-section">
+    <image class="product-image" src="{{product.pictUrl}}" mode="aspectFit"/>
+  </view>
+
+  <!-- 商品信息 -->
+  <view class="info-section">
+    <text class="product-name">{{product.name}}</text>
+    
+    <view class="tags-row">
+      <text class="tag" wx:if="{{product.tags[0]}}">{{product.tags[0]}}</text>
+      <text class="tag" wx:if="{{product.brand}}">{{product.brand}}</text>
+    </view>
+
+    <view class="price-row">
+      <text class="price-symbol">¥</text>
+      <text class="price-value">{{product.price}}</text>
+      <text class="original" wx:if="{{product.originalPrice && product.originalPrice != product.price}}">¥{{product.originalPrice}}</text>
+    </view>
+
+    <view class="commission" wx:if="{{product.commissionRate}}">
+      <text>返佣 {{product.commissionRate}}%</text>
+    </view>
+  </view>
+
+  <!-- 淘口令 -->
+  <view class="taopwd-section" wx:if="{{product.taopwd}}">
+    <view class="section-title">购买口令</view>
+    <view class="taopwd-box">
+      <text class="taopwd-text">{{product.taopwd}}</text>
+    </view>
+    <view class="copy-btn" bindtap="onCopyTaopwd">
+      <text>复制口令</text>
+    </view>
+  </view>
+
+  <!-- 底部栏 -->
+  <view class="bottom-bar">
+    <view class="back-btn" bindtap="onBack">
+      <text>返回</text>
+    </view>
+    <view class="buy-btn" bindtap="onBuy">
+      <text>复制购买链接</text>
+    </view>
+  </view>
+
+</view>
+
+<!-- 复制成功弹窗 -->
+<view class="copy-modal" wx:if="{{showCopyModal}}" catchtap="onCloseModal">
+  <view class="modal-card" catchtap="preventClose">
+    <view class="modal-header">
+      <view class="modal-icon">淘</view>
+      <text class="modal-title">淘口令已复制</text>
+    </view>
+    <view class="modal-body">
+      <text class="modal-tip">打开淘宝搜索框粘贴即可购买</text>
+    </view>
+    <view class="modal-footer">
+      <view class="modal-btn" bindtap="onCloseModal">
+        <text>好的</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -94,6 +94,6 @@ Page({
   },
 
   onGoExplore() {
-    wx.switchTab({ url: '/pages/category/category' })
+    wx.navigateTo({ url: '/pages/category/category' })
   }
 })

@@ -1,32 +1,35 @@
 /* ============================================================
-   app.wxss — 全局样式  极简高端深色主题 v2
-   主色调：#090912 深夜黑 + #5B8DEF 冷蓝 + #FF5A5F 珊瑚红
-   设计语言：大留白 / 细线边框 / 微弱光晕 / 精致字重
+   app.wxss — 全局样式  极简浅色主题 v3
+   主色调：#FFFFFF 纯白 + #2563EB 科技蓝 + #EF4444 价格红
+   设计语言：大留白 / 轻阴影代替边框 / 层次感 / 精致字重
    ============================================================ */
 
+/* 引入通用样式库 */
+@import './styles/common.wxss';
+
 page {
-  background-color: #090912;
+  background-color: #F5F7FA;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
   font-size: 28rpx;
-  color: #e2e2ee;
+  color: #111827;
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
 }
 
 /* ---- 通用卡片 ---- */
 .card {
-  background: #13131f;
-  border-radius: 24rpx;
+  background: #FFFFFF;
+  border-radius: 16rpx;
   padding: 28rpx;
   margin: 16rpx;
-  border: 1rpx solid rgba(255,255,255,0.06);
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
 }
 
 /* ---- 主题按钮 ---- */
 .btn-primary {
-  background: #5B8DEF;
+  background: #2563EB;
   color: #fff;
-  border-radius: 16rpx;
+  border-radius: 12rpx;
   padding: 24rpx 44rpx;
   font-size: 28rpx;
   font-weight: 700;
@@ -39,10 +42,10 @@ page {
 
 /* ---- 淘宝按钮 ---- */
 .btn-taobao {
-  background: #FF6833;
+  background: #FF6633;
   color: #fff;
-  border-radius: 12rpx;
-  padding: 20rpx 36rpx;
+  border-radius: 10rpx;
+  padding: 18rpx 32rpx;
   font-size: 26rpx;
   font-weight: 700;
   border: none;
@@ -52,10 +55,10 @@ page {
 
 /* ---- 京东按钮 ---- */
 .btn-jd {
-  background: #E1251B;
+  background: #CC0000;
   color: #fff;
-  border-radius: 12rpx;
-  padding: 20rpx 36rpx;
+  border-radius: 10rpx;
+  padding: 18rpx 32rpx;
   font-size: 26rpx;
   font-weight: 700;
   border: none;
@@ -74,15 +77,16 @@ page {
   letter-spacing: 0.3px;
 }
 
-.tag-blue   { background: rgba(91,141,239,0.12); color: #7da8f5; border: 1rpx solid rgba(91,141,239,0.2); }
-.tag-red    { background: rgba(255,90,95,0.12);  color: #ff8a8d; border: 1rpx solid rgba(255,90,95,0.2); }
-.tag-green  { background: rgba(52,199,142,0.12); color: #4cd6a0; border: 1rpx solid rgba(52,199,142,0.2); }
-.tag-orange { background: rgba(255,163,72,0.12); color: #ffb347; border: 1rpx solid rgba(255,163,72,0.2); }
+.tag-blue   { background: #EFF6FF; color: #2563EB; }
+.tag-red    { background: #FEF2F2; color: #EF4444; }
+.tag-green  { background: #F0FDF4; color: #16A34A; }
+.tag-orange { background: #FFF7ED; color: #EA580C; }
+.tag-purple { background: #FAF5FF; color: #7C3AED; }
 
 /* ---- 分割线 ---- */
 .divider {
   height: 1rpx;
-  background: rgba(255,255,255,0.06);
+  background: #F3F4F6;
   margin: 20rpx 0;
 }
 
@@ -93,24 +97,17 @@ page {
   align-items: center;
   justify-content: center;
   padding: 100rpx 0;
-  color: rgba(255,255,255,0.2);
+  color: #9CA3AF;
 }
 .empty text { margin-top: 24rpx; font-size: 27rpx; }
 
 /* ---- 通用价格色 ---- */
-.price-red { color: #FF5A5F; }
-
-/* ---- 玻璃面板 ---- */
-.glass-panel {
-  background: rgba(255,255,255,0.04);
-  border: 1rpx solid rgba(255,255,255,0.07);
-  border-radius: 24rpx;
-}
+.price-red { color: #EF4444; }
 
 /* ---- 渐变标题装饰线 ---- */
 .section-line {
   width: 48rpx; height: 4rpx;
-  background: #5B8DEF;
+  background: #2563EB;
   border-radius: 2rpx;
   margin-bottom: 18rpx;
 }

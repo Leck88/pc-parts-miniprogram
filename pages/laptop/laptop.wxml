@@ -1,0 +1,551 @@
+<!-- pages/laptop/laptop.wxml - 笔记本专区 -->
+<view class="page">
+
+  <!-- 顶部Hero -->
+  <view class="laptop-hero">
+    <view class="hero-content">
+      <text class="hero-title">笔记本专区</text>
+      <text class="hero-sub">Mac · 游戏本 · 轻薄本 · 轻薄游戏本</text>
+    </view>
+    <view class="hero-stats">
+      <view class="stat-item">
+        <text class="stat-num">50+</text>
+        <text class="stat-label">精选机型</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">2026</text>
+        <text class="stat-label">最新款</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">4K+</text>
+        <text class="stat-label">真实评价</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类Tab -->
+  <view class="cat-tabs">
+    <scroll-view class="cat-scroll" scroll-x>
+      <view
+        class="cat-tab {{activeTab === index ? 'active' : ''}}"
+        wx:for="{{catTabs}}"
+        wx:key="id"
+        data-idx="{{index}}"
+        bindtap="onTabChange"
+      >
+        <text class="cat-tab-icon">{{item.icon}}</text>
+        <text class="cat-tab-name">{{item.name}}</text>
+        <text class="cat-tab-count">{{item.count}}款</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <view class="filter-item" bindtap="onPriceSort">
+      <text class="{{priceSort === 'asc' ? 'filter-active' : ''}}">价格 ↑</text>
+    </view>
+    <view class="filter-item" bindtap="onPriceSortDesc">
+      <text class="{{priceSort === 'desc' ? 'filter-active' : ''}}">价格 ↓</text>
+    </view>
+    <view class="filter-item" bindtap="onRatingSort">
+      <text class="{{sortBy === 'rating' ? 'filter-active' : ''}}">评分</text>
+    </view>
+    <view class="filter-item" bindtap="onSalesSort">
+      <text class="{{sortBy === 'sales' ? 'filter-active' : ''}}">销量</text>
+    </view>
+    <view class="filter-item price-range-btn" bindtap="onShowPriceRange">
+      <text>价位</text>
+      <text class="filter-arrow">▼</text>
+    </view>
+  </view>
+
+  <!-- 价格区间选择 -->
+  <view class="price-range-panel" wx:if="{{showPriceRange}}">
+    <view class="price-range-list">
+      <view
+        class="price-range-item {{priceRangeIdx === idx ? 'active' : ''}}"
+        wx:for="{{priceRangeLabels}}"
+        wx:key="*this"
+        wx:for-index="idx"
+        bindtap="onPriceRangeSelect"
+        data-idx="{{idx}}"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 笔记本列表 -->
+  <view class="laptop-list">
+    <view
+      class="laptop-card"
+      wx:for="{{filteredLaptops}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onLaptopTap"
+    >
+      <!-- 卡片头部：标签 -->
+      <view class="lc-top-tags">
+        <text class="lc-cat-tag" style="background: {{item.catColor}}">{{item.catLabel}}</text>
+        <text class="lc-hot-tag" wx:if="{{item.isHot}}">🔥 热门</text>
+        <text class="lc-new-tag" wx:if="{{item.isNew}}">✨ 新品</text>
+        <text class="lc-value-tag" wx:if="{{item.isValue}}">💰 性价比</text>
+      </view>
+
+      <!-- 产品信息 -->
+      <view class="lc-info">
+        <view class="lc-brand-row">
+          <text class="lc-brand">{{item.brand}}</text>
+          <text class="lc-model">{{item.model}}</text>
+        </view>
+        <text class="lc-name">{{item.name}}</text>
+        <text class="lc-subtitle">{{item.subtitle}}</text>
+      </view>
+
+      <!-- 核心参数网格 -->
+      <view class="lc-specs-grid">
+        <view class="spec-item">
+          <text class="spec-icon">⚙️</text>
+          <view class="spec-content">
+            <text class="spec-label">处理器</text>
+            <text class="spec-value">{{item.cpu}}</text>
+          </view>
+        </view>
+        <view class="spec-item">
+          <text class="spec-icon">🎮</text>
+          <view class="spec-content">
+            <text class="spec-label">显卡</text>
+            <text class="spec-value">{{item.gpu}}</text>
+          </view>
+        </view>
+        <view class="spec-item">
+          <text class="spec-icon">💾</text>
+          <view class="spec-content">
+            <text class="spec-label">内存/硬盘</text>
+            <text class="spec-value">{{item.memory}}/{{item.storage}}</text>
+          </view>
+        </view>
+        <view class="spec-item">
+          <text class="spec-icon">🖥️</text>
+          <view class="spec-content">
+            <text class="spec-label">屏幕</text>
+            <text class="spec-value">{{item.screen}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 扩展参数 -->
+      <view class="lc-ext-specs">
+        <view class="ext-spec-item" wx:if="{{item.weight}}">
+          <text class="ext-label">重量</text>
+          <text class="ext-value">{{item.weight}}</text>
+        </view>
+        <view class="ext-spec-item" wx:if="{{item.battery}}">
+          <text class="ext-label">电池</text>
+          <text class="ext-value">{{item.battery}}</text>
+        </view>
+        <view class="ext-spec-item" wx:if="{{item.thickness}}">
+          <text class="ext-label">厚度</text>
+          <text class="ext-value">{{item.thickness}}</text>
+        </view>
+        <view class="ext-spec-item" wx:if="{{item.color}}">
+          <text class="ext-label">颜色</text>
+          <text class="ext-value">{{item.color}}</text>
+        </view>
+      </view>
+
+      <!-- 评分和口碑 -->
+      <view class="lc-rating-row">
+        <view class="lc-rating-left">
+          <text class="lc-stars">★★★★★</text>
+          <text class="lc-rating-score">{{item.rating}}</text>
+          <text class="lc-review-count">({{item.reviewCount}}条)</text>
+        </view>
+        <view class="lc-pros-tags">
+          <text class="lc-pro-tag" wx:for="{{item.topPros}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 价格和购买 -->
+      <view class="lc-bottom">
+        <view class="lc-price-wrap">
+          <text class="lc-price">¥{{item.price}}</text>
+          <text class="lc-original">¥{{item.originalPrice}}</text>
+          <text class="lc-discount">{{item.discount}}折</text>
+        </view>
+        <view class="lc-buy-btns">
+          <view class="lc-btn-taobao" catchtap="onBuyTaobao" data-id="{{item.id}}">淘宝</view>
+          <view class="lc-btn-jd" catchtap="onBuyJD" data-id="{{item.id}}">京东</view>
+        </view>
+      </view>
+
+      <!-- 推荐理由 -->
+      <view class="lc-reason" wx:if="{{item.recommendReason}}">
+        <text class="lc-reason-icon">💡</text>
+        <text class="lc-reason-text">{{item.recommendReason}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredLaptops.length === 0}}">
+    <text class="empty-icon">🔍</text>
+    <text class="empty-title">暂无符合条件的笔记本</text>
+    <text class="empty-desc">试试调整筛选条件</text>
+    <view class="empty-reset-btn" bindtap="onResetFilter">重置筛选</view>
+  </view>
+
+  <!-- 购买引导弹窗 -->
+  <view class="buy-mask" wx:if="{{showBuyModal}}" bindtap="onCloseBuyModal">
+    <view class="buy-popup" catchtap="noop">
+      <view class="buy-topbar {{buyModalType === 'taobao' ? 'topbar-taobao' : 'topbar-jd'}}"></view>
+      <view class="buy-title-row">
+        <view class="buy-platform-badge {{buyModalType === 'taobao' ? 'badge-taobao' : 'badge-jd'}}">
+          <text>{{buyModalType === 'taobao' ? '淘宝' : '京东'}}</text>
+        </view>
+        <text class="buy-title-text">3步完成购买</text>
+        <view class="buy-countdown-circle">
+          <text class="buy-countdown-num">{{buyCountdown}}</text>
+        </view>
+      </view>
+      <view class="buy-keyword-card">
+        <view class="buy-keyword-label-row">
+          <text class="buy-kw-check">✓</text>
+          <text class="buy-kw-label">关键词已复制到剪贴板</text>
+        </view>
+        <text class="buy-keyword-big">{{buyModalProduct.taobaoKeyword || buyModalProduct.name}}</text>
+      </view>
+      <view class="buy-steps-wrap">
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-done"><text>✓</text></view>
+          <view class="buy-step-line line-active"></view>
+          <view class="buy-step-body"><text class="buy-step-title">关键词已复制</text></view>
+        </view>
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-active"><text>2</text></view>
+          <view class="buy-step-line"></view>
+          <view class="buy-step-body"><text class="buy-step-title">打开{{buyModalType === 'taobao' ? '淘宝' : '京东'}} App</text></view>
+        </view>
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-pending"><text>3</text></view>
+          <view class="buy-step-line buy-step-line-last"></view>
+          <view class="buy-step-body"><text class="buy-step-title">搜索框粘贴 → 搜索 → 下单</text></view>
+        </view>
+      </view>
+      <view class="buy-actions">
+        <view class="buy-btn-detail" bindtap="onProductTap" data-id="{{buyModalProduct.id}}">查看详情</view>
+        <view class="buy-btn-ok {{buyModalType === 'taobao' ? 'btn-ok-taobao' : 'btn-ok-jd'}}" bindtap="onCloseBuyModal">
+          <text>已了解，去购买</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 详情弹窗 -->
+  <view class="modal-mask" wx:if="{{showDetailModal}}" bindtap="onCloseDetail">
+    <view class="modal-box laptop-detail-box" catchtap="noop">
+      <text class="modal-close-x" bindtap="onCloseDetail">✕</text>
+      
+      <view class="ld-header">
+        <view class="ld-cat-tag" style="background: {{selectedLaptop.catColor}}">{{selectedLaptop.catLabel}}</view>
+        <text class="ld-brand">{{selectedLaptop.brand}}</text>
+        <text class="ld-name">{{selectedLaptop.name}}</text>
+        <text class="ld-subtitle">{{selectedLaptop.subtitle}}</text>
+      </view>
+
+      <view class="ld-price-section">
+        <text class="ld-price">¥{{selectedLaptop.price}}</text>
+        <text class="ld-original">¥{{selectedLaptop.originalPrice}}</text>
+        <view class="ld-buy-btns">
+          <view class="ld-btn-taobao" catchtap="onBuyTaobao" data-id="{{selectedLaptop.id}}">淘宝购买</view>
+          <view class="ld-btn-jd" catchtap="onBuyJD" data-id="{{selectedLaptop.id}}">京东购买</view>
+        </view>
+      </view>
+
+      <view class="ld-specs-section">
+        <text class="ld-section-title">📋 详细参数</text>
+        
+        <view class="ld-spec-group">
+          <text class="ld-spec-group-title">核心配置</text>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">处理器</text>
+            <text class="ld-spec-value">{{selectedLaptop.cpu}}</text>
+          </view>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">显卡</text>
+            <text class="ld-spec-value">{{selectedLaptop.gpu}}</text>
+          </view>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">内存</text>
+            <text class="ld-spec-value">{{selectedLaptop.memory}}</text>
+          </view>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">硬盘</text>
+            <text class="ld-spec-value">{{selectedLaptop.storage}}</text>
+          </view>
+        </view>
+
+        <view class="ld-spec-group">
+          <text class="ld-spec-group-title">屏幕显示</text>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">屏幕</text>
+            <text class="ld-spec-value">{{selectedLaptop.screen}}</text>
+          </view>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">刷新率</text>
+            <text class="ld-spec-value">{{selectedLaptop.refreshRate}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.colorGamut}}">
+            <text class="ld-spec-label">色域</text>
+            <text class="ld-spec-value">{{selectedLaptop.colorGamut}}</text>
+          </view>
+        </view>
+
+        <view class="ld-spec-group">
+          <text class="ld-spec-group-title">便携性</text>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">重量</text>
+            <text class="ld-spec-value">{{selectedLaptop.weight}}</text>
+          </view>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">厚度</text>
+            <text class="ld-spec-value">{{selectedLaptop.thickness}}</text>
+          </view>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">电池</text>
+            <text class="ld-spec-value">{{selectedLaptop.battery}}</text>
+          </view>
+        </view>
+
+        <view class="ld-spec-group">
+          <text class="ld-spec-group-title">其他</text>
+          <view class="ld-spec-row">
+            <text class="ld-spec-label">颜色</text>
+            <text class="ld-spec-value">{{selectedLaptop.color}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.os}}">
+            <text class="ld-spec-label">系统</text>
+            <text class="ld-spec-value">{{selectedLaptop.os}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.ports}}">
+            <text class="ld-spec-label">接口</text>
+            <text class="ld-spec-value">{{selectedLaptop.ports}}</text>
+          </view>
+        </view>
+
+        <!-- 性能规格 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.cpuCores || selectedLaptop.memoryType}}">
+          <text class="ld-spec-group-title">⚡ 性能规格</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.cpuCores}}">
+            <text class="ld-spec-label">CPU核心</text>
+            <text class="ld-spec-value">{{selectedLaptop.cpuCores}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.gpuCores}}">
+            <text class="ld-spec-label">GPU规格</text>
+            <text class="ld-spec-value">{{selectedLaptop.gpuCores}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.memoryType}}">
+            <text class="ld-spec-label">内存类型</text>
+            <text class="ld-spec-value">{{selectedLaptop.memoryType}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.memoryMax}}">
+            <text class="ld-spec-label">最大内存</text>
+            <text class="ld-spec-value">{{selectedLaptop.memoryMax}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.storageType}}">
+            <text class="ld-spec-label">存储类型</text>
+            <text class="ld-spec-value">{{selectedLaptop.storageType}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.storageSpeed}}">
+            <text class="ld-spec-label">读取速度</text>
+            <text class="ld-spec-value">{{selectedLaptop.storageSpeed}}</text>
+          </view>
+        </view>
+
+        <!-- 屏幕详细 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.screenResolution || selectedLaptop.screenBrightness}}">
+          <text class="ld-spec-group-title">🖥️ 屏幕详细</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.screenResolution}}">
+            <text class="ld-spec-label">分辨率</text>
+            <text class="ld-spec-value">{{selectedLaptop.screenResolution}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.screenBrightness}}">
+            <text class="ld-spec-label">亮度</text>
+            <text class="ld-spec-value">{{selectedLaptop.screenBrightness}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.screenContrast}}">
+            <text class="ld-spec-label">对比度</text>
+            <text class="ld-spec-value">{{selectedLaptop.screenContrast}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.hdrSupport}}">
+            <text class="ld-spec-label">HDR支持</text>
+            <text class="ld-spec-value">{{selectedLaptop.hdrSupport}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.colorDepth}}">
+            <text class="ld-spec-label">色彩深度</text>
+            <text class="ld-spec-value">{{selectedLaptop.colorDepth}}</text>
+          </view>
+        </view>
+
+        <!-- 散热与功耗 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.cooling || selectedLaptop.tdp}}">
+          <text class="ld-spec-group-title">❄️ 散热与功耗</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.cooling}}">
+            <text class="ld-spec-label">散热方案</text>
+            <text class="ld-spec-value">{{selectedLaptop.cooling}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.tdp}}">
+            <text class="ld-spec-label">典型功耗</text>
+            <text class="ld-spec-value">{{selectedLaptop.tdp}}</text>
+          </view>
+        </view>
+
+        <!-- 网络与连接 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.wifi || selectedLaptop.ethernet}}">
+          <text class="ld-spec-group-title">📶 网络连接</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.wifi}}">
+            <text class="ld-spec-label">无线网络</text>
+            <text class="ld-spec-value">{{selectedLaptop.wifi}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.ethernet}}">
+            <text class="ld-spec-label">有线网络</text>
+            <text class="ld-spec-value">{{selectedLaptop.ethernet}}</text>
+          </view>
+        </view>
+
+        <!-- 音视频配置 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.webcam || selectedLaptop.audio}}">
+          <text class="ld-spec-group-title">🎥 音视频</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.webcam}}">
+            <text class="ld-spec-label">摄像头</text>
+            <text class="ld-spec-value">{{selectedLaptop.webcam}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.fingerprint}}">
+            <text class="ld-spec-label">指纹识别</text>
+            <text class="ld-spec-value">{{selectedLaptop.fingerprint}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.keyboard}}">
+            <text class="ld-spec-label">键盘</text>
+            <text class="ld-spec-value">{{selectedLaptop.keyboard}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.audio}}">
+            <text class="ld-spec-label">扬声器</text>
+            <text class="ld-spec-value">{{selectedLaptop.audio}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.mic}}">
+            <text class="ld-spec-label">麦克风</text>
+            <text class="ld-spec-value">{{selectedLaptop.mic}}</text>
+          </view>
+        </view>
+
+        <!-- 接口详情 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.usbTypeC || selectedLaptop.hdmi}}">
+          <text class="ld-spec-group-title">🔌 接口详情</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.usbTypeC}}">
+            <text class="ld-spec-label">Type-C/雷雳</text>
+            <text class="ld-spec-value">{{selectedLaptop.usbTypeC}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.usbA}}">
+            <text class="ld-spec-label">USB-A</text>
+            <text class="ld-spec-value">{{selectedLaptop.usbA}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.hdmi}}">
+            <text class="ld-spec-label">HDMI</text>
+            <text class="ld-spec-value">{{selectedLaptop.hdmi}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.sdCard}}">
+            <text class="ld-spec-label">SD卡槽</text>
+            <text class="ld-spec-value">{{selectedLaptop.sdCard}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.audioJack}}">
+            <text class="ld-spec-label">耳机孔</text>
+            <text class="ld-spec-value">{{selectedLaptop.audioJack}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.displayOut}}">
+            <text class="ld-spec-label">视频输出</text>
+            <text class="ld-spec-value">{{selectedLaptop.displayOut}}</text>
+          </view>
+        </view>
+
+        <!-- 电源与充电 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.powerDelivery || selectedLaptop.chargerWatt}}">
+          <text class="ld-spec-group-title">🔋 电源与充电</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.powerDelivery}}">
+            <text class="ld-spec-label">PD快充</text>
+            <text class="ld-spec-value">{{selectedLaptop.powerDelivery}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.fastCharge}}">
+            <text class="ld-spec-label">快速充电</text>
+            <text class="ld-spec-value">{{selectedLaptop.fastCharge}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.batteryCapacity}}">
+            <text class="ld-spec-label">电池容量</text>
+            <text class="ld-spec-value">{{selectedLaptop.batteryCapacity}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.batteryLife}}">
+            <text class="ld-spec-label">续航时间</text>
+            <text class="ld-spec-value">{{selectedLaptop.batteryLife}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.chargerWatt}}">
+            <text class="ld-spec-label">充电器</text>
+            <text class="ld-spec-value">{{selectedLaptop.chargerWatt}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.chargerType}}">
+            <text class="ld-spec-label">充电接口</text>
+            <text class="ld-spec-value">{{selectedLaptop.chargerType}}</text>
+          </view>
+        </view>
+
+        <!-- 机身与认证 -->
+        <view class="ld-spec-group" wx:if="{{selectedLaptop.military || selectedLaptop.certification}}">
+          <text class="ld-spec-group-title">🏗️ 机身与认证</text>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.material}}">
+            <text class="ld-spec-label">机身材质</text>
+            <text class="ld-spec-value">{{selectedLaptop.material}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.military}}">
+            <text class="ld-spec-label">军规认证</text>
+            <text class="ld-spec-value">{{selectedLaptop.military}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.certification}}">
+            <text class="ld-spec-label">环保认证</text>
+            <text class="ld-spec-value">{{selectedLaptop.certification}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.security}}">
+            <text class="ld-spec-label">安全芯片</text>
+            <text class="ld-spec-value">{{selectedLaptop.security}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.dimensions}}">
+            <text class="ld-spec-label">机身尺寸</text>
+            <text class="ld-spec-value">{{selectedLaptop.dimensions}}</text>
+          </view>
+          <view class="ld-spec-row" wx:if="{{selectedLaptop.weightDist}}">
+            <text class="ld-spec-label">重量分布</text>
+            <text class="ld-spec-value">{{selectedLaptop.weightDist}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="ld-reason-section" wx:if="{{selectedLaptop.recommendReason}}">
+        <text class="ld-reason-title">💡 推荐理由</text>
+        <text class="ld-reason-text">{{selectedLaptop.recommendReason}}</text>
+      </view>
+
+      <view class="ld-pros-section" wx:if="{{selectedLaptop.pros && selectedLaptop.pros.length > 0}}">
+        <text class="ld-pros-title">✅ 优点</text>
+        <view class="ld-pros-list">
+          <text class="ld-pro-item" wx:for="{{selectedLaptop.pros}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+
+      <view class="ld-cons-section" wx:if="{{selectedLaptop.cons && selectedLaptop.cons.length > 0}}">
+        <text class="ld-cons-title">⚠️ 注意点</text>
+        <view class="ld-cons-list">
+          <text class="ld-con-item" wx:for="{{selectedLaptop.cons}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+
+      <view class="modal-close-btn" bindtap="onCloseDetail">关闭</view>
+    </view>
+  </view>
+
+</view>

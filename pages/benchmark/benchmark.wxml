@@ -1,0 +1,397 @@
+<!-- pages/benchmark/benchmark.wxml - 性能中心：跑分、对比、兼容性 -->
+<view class="page">
+
+  <!-- ============ Tab导航 ============ -->
+  <view class="tab-nav">
+    <view class="tab-item {{activeTab === 'benchmark' ? 'active' : ''}}" bindtap="onTabChange" data-tab="benchmark">
+      <text class="tab-icon">📊</text>
+      <text class="tab-text">跑分排行</text>
+    </view>
+    <view class="tab-item {{activeTab === 'compare' ? 'active' : ''}}" bindtap="onTabChange" data-tab="compare">
+      <text class="tab-icon">⚖️</text>
+      <text class="tab-text">性能对比</text>
+    </view>
+    <view class="tab-item {{activeTab === 'compat' ? 'active' : ''}}" bindtap="onTabChange" data-tab="compat">
+      <text class="tab-icon">🔧</text>
+      <text class="tab-text">兼容性</text>
+    </view>
+  </view>
+
+  <!-- ============ 跑分排行 ============ -->
+  <view class="tab-content" wx:if="{{activeTab === 'benchmark'}}">
+    
+    <!-- 跑分说明卡片 -->
+    <view class="info-card">
+      <view class="info-icon">💡</view>
+      <view class="info-content">
+        <text class="info-title">跑分说明</text>
+        <text class="info-desc">数据基于鲁大师、3DMark等基准测试综合评估，反映硬件综合性能水平</text>
+      </view>
+    </view>
+
+    <!-- 快速测试入口 -->
+    <view class="quick-test-card" bindtap="onStartBenchmark">
+      <view class="qt-left">
+        <text class="qt-icon">🏃</text>
+        <view class="qt-info">
+          <text class="qt-title">快速性能测试</text>
+          <text class="qt-desc">模拟跑分，评估您的设备性能</text>
+        </view>
+      </view>
+      <view class="qt-btn">开始测试</view>
+    </view>
+
+    <!-- CPU跑分 -->
+    <view class="section">
+      <view class="section-hd">
+        <view class="section-title-wrap">
+          <view class="section-accent blue"></view>
+          <text class="section-title">CPU处理器</text>
+        </view>
+        <text class="section-sub">鲁大师跑分参考</text>
+      </view>
+      <view class="rank-list">
+        <view class="rank-item {{item.rank <= 3 ? 'rank-top' : ''}}" 
+              wx:for="{{cpuList}}" wx:key="id"
+              bindtap="onViewDetail" data-item="{{item}}" data-type="cpu">
+          <view class="rank-num {{item.rank === 1 ? 'gold' : item.rank === 2 ? 'silver' : item.rank === 3 ? 'bronze' : ''}}">
+            <text>{{item.rank}}</text>
+          </view>
+          <view class="rank-info">
+            <view class="rank-name-row">
+              <text class="rank-brand">{{item.brand}}</text>
+              <text class="rank-name">{{item.name}}</text>
+            </view>
+            <text class="rank-specs">{{item.cores}}核{{item.thread}}线程 · {{item.freq}} · {{item.socket}}</text>
+          </view>
+          <view class="rank-score">
+            <text class="score-num">{{item.score}}</text>
+            <text class="score-label">分</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- GPU跑分 -->
+    <view class="section">
+      <view class="section-hd">
+        <view class="section-title-wrap">
+          <view class="section-accent green"></view>
+          <text class="section-title">显卡</text>
+        </view>
+        <text class="section-sub">鲁大师跑分参考</text>
+      </view>
+      <view class="rank-list">
+        <view class="rank-item {{item.rank <= 3 ? 'rank-top' : ''}}" 
+              wx:for="{{gpuList}}" wx:key="id"
+              bindtap="onViewDetail" data-item="{{item}}" data-type="gpu">
+          <view class="rank-num {{item.rank === 1 ? 'gold' : item.rank === 2 ? 'silver' : item.rank === 3 ? 'bronze' : ''}}">
+            <text>{{item.rank}}</text>
+          </view>
+          <view class="rank-info">
+            <view class="rank-name-row">
+              <text class="rank-brand">{{item.brand}}</text>
+              <text class="rank-name">{{item.name}}</text>
+            </view>
+            <text class="rank-specs">{{item.vram}} · {{item.tdp}}W · {{item.power}}</text>
+          </view>
+          <view class="rank-right">
+            <view class="rank-score">
+              <text class="score-num">{{item.score}}</text>
+              <text class="score-label">分</text>
+            </view>
+            <view class="fps-btn" catchtap="onViewFPS" data-gpu="{{item}}">帧数</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 内存跑分 -->
+    <view class="section">
+      <view class="section-hd">
+        <view class="section-title-wrap">
+          <view class="section-accent purple"></view>
+          <text class="section-title">内存</text>
+        </view>
+        <text class="section-sub">AIDA64测试参考</text>
+      </view>
+      <view class="rank-list">
+        <view class="rank-item small" 
+              wx:for="{{memList}}" wx:key="id"
+              bindtap="onViewDetail" data-item="{{item}}" data-type="memory">
+          <view class="rank-num {{item.rank <= 3 ? 'gold' : ''}}">
+            <text>{{item.rank}}</text>
+          </view>
+          <view class="rank-info">
+            <view class="rank-name-row">
+              <text class="rank-brand">{{item.brand}}</text>
+              <text class="rank-name">{{item.name}}</text>
+            </view>
+            <text class="rank-specs">{{item.type}} · {{item.speed}}MHz · {{item.lat}}</text>
+          </view>
+          <view class="rank-score">
+            <text class="score-num">{{item.score}}</text>
+            <text class="score-label">分</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 硬盘跑分 -->
+    <view class="section">
+      <view class="section-hd">
+        <view class="section-title-wrap">
+          <view class="section-accent orange"></view>
+          <text class="section-title">硬盘/SSD</text>
+        </view>
+        <text class="section-sub">CrystalDiskMark参考</text>
+      </view>
+      <view class="rank-list">
+        <view class="rank-item small" 
+              wx:for="{{diskList}}" wx:key="id"
+              bindtap="onViewDetail" data-item="{{item}}" data-type="storage">
+          <view class="rank-num {{item.rank <= 3 ? 'gold' : ''}}">
+            <text>{{item.rank}}</text>
+          </view>
+          <view class="rank-info">
+            <view class="rank-name-row">
+              <text class="rank-brand">{{item.brand}}</text>
+              <text class="rank-name">{{item.name}}</text>
+            </view>
+            <text class="rank-specs">{{item.type}} · 读{{item.read}}MB/s · 写{{item.write}}MB/s</text>
+          </view>
+          <view class="rank-score">
+            <text class="score-num">{{item.score}}</text>
+            <text class="score-label">分</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view style="height: 40rpx"></view>
+  </view>
+
+  <!-- ============ 性能对比 ============ -->
+  <view class="tab-content" wx:if="{{activeTab === 'compare'}}">
+    
+    <!-- 选择类型 -->
+    <view class="compare-type-row">
+      <view class="ct-item {{compareType === 'cpu' ? 'active' : ''}}" bindtap="onSelectCompareType" data-type="cpu">
+        <text class="ct-icon">🔲</text>
+        <text class="ct-name">CPU</text>
+        <view class="ct-check {{compareType === 'cpu' ? 'checked' : ''}}">已选 {{compareCountCpu}}</view>
+      </view>
+      <view class="ct-item {{compareType === 'gpu' ? 'active' : ''}}" bindtap="onSelectCompareType" data-type="gpu">
+        <text class="ct-icon">🎮</text>
+        <text class="ct-name">显卡</text>
+        <view class="ct-check {{compareType === 'gpu' ? 'checked' : ''}}">已选 {{compareCountGpu}}</view>
+      </view>
+    </view>
+
+    <!-- 提示 -->
+    <view class="compare-tip">
+      <text>请在下方选择最多3个进行对比，已选 {{compareItems.length}}/3</text>
+    </view>
+
+    <!-- CPU列表选择 -->
+    <view class="section" wx:if="{{compareType === 'cpu'}}">
+      <view class="section-hd">
+        <view class="section-title-wrap">
+          <text class="section-title">选择CPU对比</text>
+        </view>
+      </view>
+      <view class="select-list">
+        <view class="select-item {{isItemSelected(item.id) ? 'selected' : ''}}"
+              wx:for="{{cpuList}}" wx:key="id"
+              bindtap="onSelectCompare" data-item="{{item}}" data-type="cpu">
+          <view class="sel-info">
+            <text class="sel-brand">{{item.brand}}</text>
+            <text class="sel-name">{{item.name}}</text>
+          </view>
+          <view class="sel-score">
+            <text>{{item.score}}</text>
+            <text class="sel-check {{isItemSelected(item.id) ? 'show' : ''}}">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- GPU列表选择 -->
+    <view class="section" wx:if="{{compareType === 'gpu'}}">
+      <view class="section-hd">
+        <view class="section-title-wrap">
+          <text class="section-title">选择显卡对比</text>
+        </view>
+      </view>
+      <view class="select-list">
+        <view class="select-item {{isItemSelected(item.id) ? 'selected' : ''}}"
+              wx:for="{{gpuList}}" wx:key="id"
+              bindtap="onSelectCompare" data-item="{{item}}" data-type="gpu">
+          <view class="sel-info">
+            <text class="sel-brand">{{item.brand}}</text>
+            <text class="sel-name">{{item.name}}</text>
+          </view>
+          <view class="sel-score">
+            <text>{{item.score}}</text>
+            <text class="sel-check {{isItemSelected(item.id) ? 'show' : ''}}">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 对比按钮 -->
+    <view class="compare-actions" wx:if="{{compareItems.length >= 2}}">
+      <view class="ca-clear" bindtap="onClearCompare">清空</view>
+      <view class="ca-compare" bindtap="onStartCompare">开始对比</view>
+    </view>
+
+    <!-- 对比结果 -->
+    <view class="compare-result" wx:if="{{compareResults.length > 0}}">
+      <view class="cr-title">性能对比结果</view>
+      
+      <!-- 柱状图 -->
+      <view class="cr-bars">
+        <view class="cr-bar-item" wx:for="{{compareResults}}" wx:key="name">
+          <view class="cr-bar-label">
+            <text class="cr-bar-name">{{item.name}}</text>
+            <text class="cr-bar-score">{{item.score}}分</text>
+          </view>
+          <view class="cr-bar-bg">
+            <view class="cr-bar-fill" style="width: {{item.percent}}%; background: {{index === 0 ? '#EF4444' : index === 1 ? '#F59E0B' : '#10B981'}}"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 帧数预估(仅GPU) -->
+      <view class="fps-card" wx:if="{{fpsResult}}">
+        <view class="fps-title">🎮 游戏帧数预估 (1080P高画质)</view>
+        <view class="fps-list">
+          <view class="fps-item" wx:for="{{fpsResultArray}}" wx:key="game">
+            <text class="fps-game">{{item.game}}</text>
+            <text class="fps-val">{{item.fps}} FPS</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view style="height: 40rpx"></view>
+  </view>
+
+  <!-- ============ 兼容性检查 ============ -->
+  <view class="tab-content" wx:if="{{activeTab === 'compat'}}">
+    
+    <!-- 说明 -->
+    <view class="info-card">
+      <view class="info-icon">🔍</view>
+      <view class="info-content">
+        <text class="info-title">兼容性检查</text>
+        <text class="info-desc">检查CPU与主板、电源功率、机箱兼容性，避免买回来装不上的尴尬</text>
+      </view>
+    </view>
+
+    <!-- 选择CPU -->
+    <view class="compat-section">
+      <view class="compat-title">1️⃣ 选择CPU</view>
+      <view class="compat-chips">
+        <view class="compat-chip {{compatCPU && compatCPU.id === item.id ? 'active' : ''}}"
+              wx:for="{{cpuList}}" wx:key="id"
+              bindtap="onSelectCompatCPU" data-cpu="{{item}}">
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选择主板芯片组 -->
+    <view class="compat-section">
+      <view class="compat-title">2️⃣ 选择主板芯片组</view>
+      <view class="compat-chips">
+        <view class="compat-chip {{compatMobo === item ? 'active' : ''}}"
+              wx:for="{{chipsetList}}" wx:key="*this"
+              bindtap="onSelectMobo" data-chipset="{{item}}">
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选择显卡 -->
+    <view class="compat-section">
+      <view class="compat-title">3️⃣ 选择显卡 (可选)</view>
+      <view class="compat-chips compat-chips-wrap">
+        <view class="compat-chip compat-chip-sm {{compatGPU && compatGPU.id === item.id ? 'active' : ''}}"
+              wx:for="{{gpuList}}" wx:key="id"
+              bindtap="onSelectCompatGPU" data-gpu="{{item}}">
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选择机箱 -->
+    <view class="compat-section">
+      <view class="compat-title">4️⃣ 选择机箱 (可选)</view>
+      <view class="compat-chips">
+        <view class="compat-chip {{compatCase === item.id ? 'active' : ''}}"
+              wx:for="{{caseList}}" wx:key="id"
+              bindtap="onSelectCase" data-form="{{item.id}}">
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 兼容性结果 -->
+    <view class="compat-result" wx:if="{{compatResult}}">
+      <view class="cr-header">
+        <text class="cr-header-icon">📋</text>
+        <text class="cr-header-title">兼容性报告</text>
+      </view>
+
+      <!-- CPU-主板兼容 -->
+      <view class="cr-item {{compatResult.cpuMobo.ok ? 'ok' : 'fail'}}">
+        <text class="cr-item-icon">{{compatResult.cpuMobo.ok ? '✅' : '❌'}}</text>
+        <view class="cr-item-content">
+          <text class="cr-item-title">CPU与主板兼容性</text>
+          <text class="cr-item-desc">{{compatResult.cpuMobo.msg}}</text>
+        </view>
+      </view>
+
+      <!-- 电源功率 -->
+      <view class="cr-item {{compatResult.power.ok ? 'ok' : 'warn'}}">
+        <text class="cr-item-icon">{{compatResult.power.ok ? '✅' : '⚠️'}}</text>
+        <view class="cr-item-content">
+          <text class="cr-item-title">电源功率建议</text>
+          <text class="cr-item-desc">{{compatResult.power.msg}}</text>
+          <text class="cr-item-recommend" wx:if="{{compatResult.power.recommend}}">
+            推荐电源: {{compatResult.power.recommend}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 机箱兼容 -->
+      <view class="cr-item {{compatResult.caseCompat.ok ? 'ok' : 'warn'}}" wx:if="{{compatResult.caseCompat.msg}}">
+        <text class="cr-item-icon">{{compatResult.caseCompat.ok ? '✅' : '⚠️'}}</text>
+        <view class="cr-item-content">
+          <text class="cr-item-title">机箱兼容性</text>
+          <text class="cr-item-desc">{{compatResult.caseCompat.msg}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 兼容提示 -->
+    <view class="compat-tips">
+      <view class="tip-item">
+        <text class="tip-icon">💡</text>
+        <text class="tip-text">AMD与Intel接口不通用，选购前请确认主板CPU插槽类型</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">⚡</text>
+        <text class="tip-text">电源功率建议留20%余量，确保稳定供电</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">📐</text>
+        <text class="tip-text">购买显卡前请确认机箱限长，避免装不进去</text>
+      </view>
+    </view>
+
+    <view style="height: 40rpx"></view>
+  </view>
+
+</view>

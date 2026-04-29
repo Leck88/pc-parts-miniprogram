@@ -1,0 +1,7 @@
+{
+  "name": "tbkSearch",
+  "version": "1.0.0",
+  "description": "淘宝联盟商品搜索云函数",
+  "main": "index.js",
+  "dependencies": {}
+}

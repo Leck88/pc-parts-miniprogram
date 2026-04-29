@@ -105,8 +105,16 @@ Page({
     selectedBrand: null,
     brandProducts: [],
     filterCategory: 'all',
-    brandCategories: []
+    brandCategories: [],
+
+    // 购买弹窗
+    showBuyModal: false,
+    buyModalProduct: {},
+    buyModalType: '',
+    buyCountdown: 8
   },
+
+  _buyTimer: null,
 
   onLoad(options) {
     this.refreshGroups('all')
@@ -204,10 +212,17 @@ Page({
     var product = products.filter(function(p) { return p.id === id })[0]
     if (!product) return
     var keyword = product.taobaoKeyword || product.name
+    var self = this
     wx.setClipboardData({
       data: keyword,
       success: function() {
-        wx.showToast({ title: '已复制，去淘宝搜索', icon: 'none', duration: 2500 })
+        self.setData({
+          showBuyModal: true,
+          buyModalProduct: product,
+          buyModalType: 'taobao',
+          buyCountdown: 8
+        })
+        self._startBuyCountdown()
       }
     })
   },
@@ -217,15 +232,48 @@ Page({
     var product = products.filter(function(p) { return p.id === id })[0]
     if (!product) return
     var keyword = product.jdKeyword || product.name
+    var self = this
     wx.setClipboardData({
       data: keyword,
       success: function() {
-        wx.showToast({ title: '已复制，去京东搜索', icon: 'none', duration: 2500 })
+        self.setData({
+          showBuyModal: true,
+          buyModalProduct: product,
+          buyModalType: 'jd',
+          buyCountdown: 8
+        })
+        self._startBuyCountdown()
       }
     })
   },
 
+  _startBuyCountdown() {
+    this._clearBuyCountdown()
+    var self = this
+    self._buyTimer = setInterval(function() {
+      var n = self.data.buyCountdown - 1
+      if (n <= 0) {
+        self._clearBuyCountdown()
+        self.setData({ showBuyModal: false, buyCountdown: 8 })
+      } else {
+        self.setData({ buyCountdown: n })
+      }
+    }, 1000)
+  },
+
+  _clearBuyCountdown() {
+    if (this._buyTimer) {
+      clearInterval(this._buyTimer)
+      this._buyTimer = null
+    }
+  },
+
+  onCloseBuyModal() {
+    this._clearBuyCountdown()
+    this.setData({ showBuyModal: false, buyCountdown: 8 })
+  },
+
   onSearchTap() {
-    wx.switchTab({ url: '/pages/search/search' })
+    wx.navigateTo({ url: '/pages/search/search' })
   }
 })

@@ -1,14 +1,14 @@
-/* pages/compare/compare.wxss  极简高端深色主题 v2 */
-page { background: #090912; }
-.page { background: #090912; min-height: 100vh; }
+/* pages/compare/compare.wxss  极简浅色主题 v3 */
+page { background: #F5F7FA; }
+.page { background: #F5F7FA; min-height: 100vh; }
 
 /* 顶部 */
 .top-bar {
   display: flex; align-items: center; gap: 14rpx;
   padding: 24rpx 28rpx 18rpx;
-  border-bottom: 1rpx solid rgba(255,255,255,0.05);
+  border-bottom: 1rpx solid #F9FAFB;
 }
-.top-title { font-size: 34rpx; font-weight: 700; color: #ededf7; }
+.top-title { font-size: 34rpx; font-weight: 700; color: #111827; }
 .top-sub { font-size: 21rpx; color: rgba(255,255,255,0.28); flex: 1; }
 .clear-btn {
   padding: 8rpx 22rpx; border-radius: 10rpx;
@@ -23,11 +23,11 @@ page { background: #090912; }
   padding: 130rpx 40rpx 0; text-align: center;
 }
 .empty-icon { font-size: 105rpx; margin-bottom: 24rpx; }
-.empty-title { font-size: 34rpx; font-weight: 600; color: #e2e2ee; margin-bottom: 14rpx; }
-.empty-sub { font-size: 25rpx; color: rgba(255,255,255,0.3); margin-bottom: 56rpx; }
+.empty-title { font-size: 34rpx; font-weight: 600; color: #111827; margin-bottom: 14rpx; }
+.empty-sub { font-size: 25rpx; color: #D1D5DB; margin-bottom: 56rpx; }
 .empty-go-btn {
   padding: 22rpx 72rpx; border-radius: 14rpx;
-  background: #5B8DEF;
+  background: #2563EB;
   color: #fff; font-size: 28rpx; font-weight: 600;
 }
 
@@ -44,7 +44,7 @@ page { background: #090912; }
 /* 规格数据行 */
 .row-data {
   display: flex;
-  border-bottom: 1rpx solid rgba(255,255,255,0.04);
+  border-bottom: 1rpx solid #F9FAFB;
 }
 .row-alt { background: rgba(255,255,255,0.015); }
 
@@ -54,7 +54,7 @@ page { background: #090912; }
   padding: 14rpx 10rpx;
   display: flex; align-items: center;
   background: rgba(255,255,255,0.025);
-  border-right: 1rpx solid rgba(255,255,255,0.05);
+  border-right: 1rpx solid #F9FAFB;
 }
 .label-text { font-size: 21rpx; color: rgba(255,255,255,0.38); line-height: 1.4; }
 
@@ -64,7 +64,7 @@ page { background: #090912; }
   padding: 18rpx 14rpx 14rpx;
   display: flex; flex-direction: column; align-items: center;
   gap: 7rpx;
-  border-right: 1rpx solid rgba(255,255,255,0.04);
+  border-right: 1rpx solid #F9FAFB;
   position: relative;
 }
 .header-remove {
@@ -77,17 +77,17 @@ page { background: #090912; }
 }
 .header-icon-wrap {
   width: 84rpx; height: 84rpx;
-  background: rgba(255,255,255,0.05);
-  border-radius: 16rpx; border: 1rpx solid rgba(255,255,255,0.07);
+  background: #F9FAFB;
+  border-radius: 16rpx; border: 1rpx solid #E5E7EB;
   display: flex; align-items: center; justify-content: center;
 }
 .header-icon { font-size: 42rpx; }
-.header-brand { font-size: 19rpx; color: #7da8f5; font-weight: 700; }
+.header-brand { font-size: 19rpx; color: #2563EB; font-weight: 700; }
 .header-name {
-  font-size: 22rpx; font-weight: 600; color: #e2e2ee;
+  font-size: 22rpx; font-weight: 600; color: #111827;
   text-align: center; line-height: 1.4;
 }
-.header-price { font-size: 30rpx; font-weight: 800; color: #FF5A5F; }
+.header-price { font-size: 30rpx; font-weight: 800; color: #EF4444; }
 .header-origin { font-size: 18rpx; color: rgba(255,255,255,0.25); text-decoration: line-through; }
 .header-btns { display: flex; gap: 10rpx; margin-top: 5rpx; }
 .hbtn-detail, .hbtn-buy {
@@ -95,9 +95,9 @@ page { background: #090912; }
   font-size: 20rpx; font-weight: 600;
 }
 .hbtn-detail {
-  background: rgba(255,255,255,0.06);
-  border: 1rpx solid rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.45);
+  background: #F3F4F6;
+  border: 1rpx solid #E5E7EB;
+  color: #6B7280;
 }
 .hbtn-buy {
   background: #FF6833;
@@ -109,10 +109,10 @@ page { background: #090912; }
   flex: 1; min-width: 210rpx;
   padding: 14rpx 14rpx;
   display: flex; align-items: center; justify-content: center;
-  border-right: 1rpx solid rgba(255,255,255,0.04);
+  border-right: 1rpx solid #F9FAFB;
 }
 .data-val {
-  font-size: 23rpx; color: rgba(255,255,255,0.5);
+  font-size: 23rpx; color: #6B7280;
   text-align: center; line-height: 1.5;
 }
-.data-val.highlight { color: #F9A825; font-weight: 700; }
+.data-val.highlight { color: #D97706; font-weight: 700; }

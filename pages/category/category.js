@@ -74,10 +74,11 @@ Page({
     if (keyword) {
       const kw = keyword.toLowerCase()
       list = list.filter(p =>
-        p.name.toLowerCase().includes(kw) ||
-        p.brand.toLowerCase().includes(kw) ||
-        p.subtitle.toLowerCase().includes(kw) ||
-        (p.tags && p.tags.some(t => t.toLowerCase().includes(kw)))
+        (p.name && p.name.toLowerCase().includes(kw)) ||
+        (p.brand && p.brand.toLowerCase().includes(kw)) ||
+        (p.subtitle && p.subtitle.toLowerCase().includes(kw)) ||
+        (p.specs && String(p.specs).toLowerCase().includes(kw)) ||
+        (p.tags && p.tags.some(t => t && t.toLowerCase().includes(kw)))
       )
     }
 
@@ -146,6 +147,11 @@ Page({
 
   onCategoryTap(e) {
     const { id } = e.currentTarget.dataset
+    // 笔记本专区跳转到专门页面
+    if (id === 'laptop') {
+      wx.navigateTo({ url: '/pages/laptop/laptop' })
+      return
+    }
     this.selectCategory(id)
     wx.pageScrollTo({ scrollTop: 0, duration: 200 })
   },

@@ -76,7 +76,7 @@
           <!-- 商品名 -->
           <text class="card-name">{{item.name}}</text>
           <!-- 副标题/规格 -->
-          <text class="card-sub">{{item.subtitle}}</text>
+          <text class="card-sub">{{item.subtitle || item.specs || ''}}</text>
           <!-- 底部：评分销量 + 价格 + 按钮 -->
           <view class="card-bottom">
             <view class="card-left-info">

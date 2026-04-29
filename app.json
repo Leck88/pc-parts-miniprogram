@@ -1,31 +1,35 @@
 {
-  "pages": [
+    "pages": [
     "pages/index/index",
+    "pages/laptop/laptop",
     "pages/category/category",
     "pages/build/build",
     "pages/detail/detail",
     "pages/search/search",
     "pages/brand/brand",
     "pages/favorite/favorite",
+    "pages/benchmark/benchmark",
     "pages/privacy/privacy",
-    "pages/compare/compare"
+    "pages/compare/compare",
+    "pages/tbk/tbk",
+    "pages/tbk_detail/tbk_detail"
   ],
   "window": {
-    "backgroundTextStyle": "dark",
-    "navigationBarBackgroundColor": "#090912",
-    "navigationBarTitleText": "极客配件",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0d0d0d",
+    "navigationBarTitleText": "装机助手",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#090912"
+    "backgroundColor": "#0d0d0d"
   },
   "networkTimeout": {
     "request": 10000,
     "downloadFile": 10000
   },
   "tabBar": {
-    "color": "#5a5a72",
-    "selectedColor": "#5B8DEF",
-    "backgroundColor": "#0c0c18",
-    "borderStyle": "black",
+    "color": "#6B7280",
+    "selectedColor": "#2563EB",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
@@ -34,22 +38,16 @@
         "selectedIconPath": "assets/icons/home_active.png"
       },
       {
-        "pagePath": "pages/category/category",
-        "text": "分类",
-        "iconPath": "assets/icons/category.png",
-        "selectedIconPath": "assets/icons/category_active.png"
-      },
-      {
         "pagePath": "pages/build/build",
         "text": "配机",
         "iconPath": "assets/icons/build.png",
         "selectedIconPath": "assets/icons/build_active.png"
       },
       {
-        "pagePath": "pages/search/search",
-        "text": "搜索",
-        "iconPath": "assets/icons/search.png",
-        "selectedIconPath": "assets/icons/search_active.png"
+        "pagePath": "pages/benchmark/benchmark",
+        "text": "性能",
+        "iconPath": "assets/icons/benchmark.png",
+        "selectedIconPath": "assets/icons/benchmark_active.png"
       }
     ]
   },

@@ -119,13 +119,26 @@
     <view class="specs-table">
       <view
         class="spec-row {{index % 2 === 0 ? 'spec-row-even' : ''}}"
-        wx:for="{{specKeys}}"
-        wx:key="*this"
-        wx:for-item="key"
+        wx:for="{{specRows}}"
+        wx:key="index"
         wx:for-index="index"
       >
-        <text class="spec-key">{{key}}</text>
-        <text class="spec-val">{{product.specs[key]}}</text>
+        <text class="spec-key">{{item.key}}</text>
+        <text class="spec-val">{{item.val}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 兼容与性能建议 -->
+  <view class="detail-section" wx:if="{{compatibilityTips.length > 0}}">
+    <view class="detail-title">
+      <text class="detail-title-bar"></text>
+      <text>兼容与性能建议</text>
+    </view>
+    <view class="compat-list">
+      <view class="compat-item" wx:for="{{compatibilityTips}}" wx:key="index">
+        <text class="compat-dot {{item.level === 'warn' ? 'compat-dot-warn' : ''}}"></text>
+        <text class="compat-text">{{item.text}}</text>
       </view>
     </view>
   </view>
@@ -232,13 +245,50 @@
       </view>
     </view>
 
-    <!-- 关键词大字展示 -->
+    <!-- 商品信息卡片 -->
     <view class="guide-keyword-card">
       <view class="guide-keyword-label">
         <text class="guide-kw-icon">✓</text>
         <text>关键词已复制到剪贴板</text>
       </view>
+      
+      <!-- 复制内容 -->
       <text class="guide-keyword-big">{{copiedKeyword}}</text>
+      
+      <!-- 商品详细信息 -->
+      <view class="guide-product-detail" wx:if="{{guideProduct}}">
+        <view class="guide-product-header">
+          <view class="guide-product-image" wx:if="{{guideProduct.image || guideProduct.pictUrl}}">
+            <image 
+              src="{{guideProduct.image || guideProduct.pictUrl}}" 
+              mode="aspectFit"
+              class="guide-product-img"
+            />
+          </view>
+          <view class="guide-product-info">
+            <text class="guide-product-brand" wx:if="{{guideProduct.brand}}">{{guideProduct.brand}}</text>
+            <text class="guide-product-name">{{guideProduct.name}}</text>
+            <view class="guide-price-info">
+              <text class="guide-product-price">¥{{guideProduct.price}}</text>
+              <text class="guide-product-original" wx:if="{{guideProduct.originalPrice}}">¥{{guideProduct.originalPrice}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 商品标签 -->
+        <view class="guide-product-tags" wx:if="{{guideProduct.tags && guideProduct.tags.length}}">
+          <text class="guide-tag" wx:for="{{guideProduct.tags}}" wx:key="index">{{item}}</text>
+        </view>
+        
+        <!-- 平台提示 -->
+        <view class="guide-platform-tips">
+          <text class="guide-tip-icon">💡</text>
+          <text class="guide-tip-text">
+            {{guideType === 'taobao' ? '打开淘宝App，粘贴搜索即可找到商品' : '打开京东App，粘贴搜索即可找到商品'}}
+          </text>
+        </view>
+      </view>
+      
       <view class="guide-copy-again" bindtap="onCopyAgain">
         <text>重新复制</text>
       </view>

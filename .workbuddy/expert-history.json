@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "sessions": {
+    "8276834d790d4168ae02a010343e1381": [
+      {
+        "expertId": "WeChatMiniProgramDeveloper",
+        "name": "Cody",
+        "profession": "微信小程序开发者",
+        "avatarUrl": "https://acc-1258344699.cos.accelerate.myqcloud.com/workbuddy/experts/avatars/02-Engineering/WeChatMiniProgramDeveloper/WeChatMiniProgramDeveloper.png",
+        "promptUrl": "https://acc-1258344699.cos.accelerate.myqcloud.com/workbuddy/experts/experts/02-Engineering/WeChatMiniProgramDeveloper/WeChatMiniProgramDeveloper_zh.md",
+        "usedAt": 1775656750835,
+        "industryId": "all"
+      }
+    ]
+  },
+  "lastUpdated": 1775665756551
+}

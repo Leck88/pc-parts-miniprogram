@@ -1,0 +1,103 @@
+<!-- pages/tbk/tbk.wxml - 装机配件精选页 -->
+<view class="page">
+
+  <!-- 顶部搜索栏 -->
+  <view class="search-bar">
+    <text class="search-title">精选配件</text>
+    <text class="search-hint">精选好物 · 专属返佣</text>
+  </view>
+
+  <!-- 分类标签 -->
+  <scroll-view class="cat-scroll" scroll-x>
+    <view class="cat-list">
+      <view
+        class="cat-tag {{activeCat === item.id ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="id"
+        bindtap="onCatTap"
+        data-id="{{item.id}}"
+      >
+        <text>{{item.icon}} {{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 商品列表 -->
+  <scroll-view class="product-scroll" scroll-y bindscrolltolower="onLoadMore">
+    <view class="product-list">
+      <view
+        class="product-card"
+        wx:for="{{products}}"
+        wx:key="id"
+        bindtap="onCardTap"
+        data-index="{{index}}"
+      >
+        <!-- 商品图片 -->
+        <view class="card-image-wrap">
+          <image
+            class="card-image"
+            src="{{item.pictUrl}}"
+            mode="aspectFit"
+            lazy-load
+          />
+        </view>
+
+        <!-- 商品信息 -->
+        <view class="card-content">
+          <text class="card-name">{{item.name}}</text>
+          
+          <view class="card-tags">
+            <text class="tag" wx:if="{{item.tags[0]}}">{{item.tags[0]}}</text>
+            <text class="tag" wx:if="{{item.brand}}">{{item.brand}}</text>
+          </view>
+
+          <view class="card-footer">
+            <view class="card-price">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{item.price}}</text>
+            </view>
+            <view class="card-action" catchtap="onBuy" data-index="{{index}}">
+              <text>复制链接</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{hasMore}}">
+      <text>加载更多...</text>
+    </view>
+    <view class="load-more" wx:if="{{!hasMore && products.length > 0}}">
+      <text>— 已加载 {{products.length}} 件配件 —</text>
+    </view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{showEmpty}}">
+    <text class="empty-icon">📦</text>
+    <text class="empty-text">该分类暂无配件</text>
+  </view>
+
+</view>
+
+<!-- 复制弹窗 -->
+<view class="copy-modal" wx:if="{{showCopyModal}}" catchtap="onCloseModal">
+  <view class="modal-card" catchtap="preventClose">
+    <view class="modal-header">
+      <view class="modal-icon">淘</view>
+      <text class="modal-title">淘口令已复制</text>
+    </view>
+    <view class="modal-body">
+      <text class="modal-tip">打开淘宝搜索框粘贴即可购买</text>
+      <view class="taopwd-box">
+        <text class="taopwd-text">{{copyText}}</text>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="modal-btn" bindtap="onCloseModal">
+        <text>好的</text>
+      </view>
+    </view>
+  </view>
+</view>

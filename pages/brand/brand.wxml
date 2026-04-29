@@ -139,4 +139,52 @@
     </view>
   </block>
 
+  <!-- 购买引导弹窗 -->
+  <view class="buy-mask" wx:if="{{showBuyModal}}" bindtap="onCloseBuyModal">
+    <view class="buy-popup" catchtap="noop">
+      <view class="buy-topbar {{buyModalType === 'taobao' ? 'topbar-taobao' : 'topbar-jd'}}"></view>
+      <view class="buy-title-row">
+        <view class="buy-platform-badge {{buyModalType === 'taobao' ? 'badge-taobao' : 'badge-jd'}}">
+          <text>{{buyModalType === 'taobao' ? '淘宝' : '京东'}}</text>
+        </view>
+        <text class="buy-title-text">3步完成购买</text>
+        <view class="buy-countdown-circle">
+          <text class="buy-countdown-num">{{buyCountdown}}</text>
+        </view>
+      </view>
+      <view class="buy-keyword-card">
+        <view class="buy-keyword-label-row">
+          <text class="buy-kw-check">✓</text>
+          <text class="buy-kw-label">关键词已复制到剪贴板</text>
+        </view>
+        <text class="buy-keyword-big">{{buyModalProduct.taobaoKeyword || buyModalProduct.name}}</text>
+      </view>
+      <view class="buy-steps-wrap">
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-done"><text>✓</text></view>
+          <view class="buy-step-line line-active"></view>
+          <view class="buy-step-body"><text class="buy-step-title">关键词已复制</text></view>
+        </view>
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-active"><text>2</text></view>
+          <view class="buy-step-line"></view>
+          <view class="buy-step-body"><text class="buy-step-title">打开{{buyModalType === 'taobao' ? '淘宝' : '京东'}} App</text></view>
+        </view>
+        <view class="buy-step-item">
+          <view class="buy-step-dot dot-pending"><text>3</text></view>
+          <view class="buy-step-line buy-step-line-last"></view>
+          <view class="buy-step-body"><text class="buy-step-title">搜索框粘贴 → 搜索 → 下单</text></view>
+        </view>
+      </view>
+      <view class="buy-actions">
+        <view class="buy-btn-close" bindtap="onCloseBuyModal">
+          <text>关闭（{{buyCountdown}}s）</text>
+        </view>
+        <view class="buy-btn-ok {{buyModalType === 'taobao' ? 'btn-ok-taobao' : 'btn-ok-jd'}}" bindtap="onCloseBuyModal">
+          <text>已了解，去购买</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
 </view>
