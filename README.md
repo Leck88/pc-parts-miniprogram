@@ -22,7 +22,7 @@
 | ⭐ 收藏 | pages/favorite/ | 本地收藏管理 |
 | 💻 笔记本 | pages/laptop/ | 笔记本电脑分类选购 |
 | 🧮 性能测试 | pages/benchmark/ | 性能跑分参考 |
-| 🛒 淘宝联盟 | pages/tbk/ | 联盟商品搜索（真实佣金数据） |
+| 🛒 淘宝联盟 | pages/tbk/ | 联盟商品搜索（占位数据，需替换真实链接） |
 | 📦 联盟详情 | pages/tbk_detail/ | 单品联盟链接 + 佣金计算 |
 | 🔒 隐私政策 | pages/privacy/ | 合规隐私政策页 |
 
@@ -43,7 +43,7 @@
 │   └── 联盟链接接入指引.md     # 淘宝/京东联盟接入指南
 ├── data/
 │   ├── products.js             # 本地商品数据（~200条，含规格参数）
-│   ├── products_tbk.js         # 淘宝联盟真实商品数据（165条）
+│   ├── products_tbk.js         # ⚠️ 淘宝联盟占位商品数据（165条），需替换真实推广链接
 │   ├── tbk_taxonomy.js         # 联盟商品分类体系
 │   └── tbk_taxonomy.json
 ├── services/
@@ -70,7 +70,7 @@
 1. 注册 https://pub.alimama.com
 2. 选择商品 → 生成推广链接或淘口令
 3. 打开 data/products.js，替换对应商品的 taobaoLink / taobaoKeyword
-4. 淘宝联盟商品已接入 data/products_tbk.js（165条真实数据）
+4. 淘宝联盟商品已接入 data/products_tbk.js（占位数据，⚠️需替换真实推广链接）
 ```
 
 **方案B - 关键词复制（当前默认）：**
